@@ -6,13 +6,21 @@ const Detail := preload("res://scripts/ui/plant_view.gd")
 const CatalogRepository := preload("res://scripts/plant_catalog_repository.gd")
 const Design := preload("res://scripts/ui/visual_design_system.gd")
 const EXPECTED_CONTRACT := "phase170_measured_ceramic_saucer_fixed_contact_v1"
-const EXPECTED_MANIFEST := "res://assets/ui/visual/phase170/rack/phase170_saucer_manifest.json"
+const EXPECTED_MANIFEST := "res://assets/ui/visual/phase170/rack/phase170_saucer_manifest_v2.json"
 const HISTORICAL_MANIFEST := "res://assets/ui/visual/phase151/rack/phase151_runtime_manifest.json"
 const HISTORICAL_MANIFEST_SHA256 := "e3fb27df10a7569eceaa185276bdf948a8f28396e9e0d0b8b5aa7df8b8fcd717"
 const EMPTY_PATH := "res://assets/plants/comic/empty_pot_v1.png"
 const EMPTY_SHA256 := "150dd0b64b2b7f783ab3b1e85d285c4476ca18d0c7b95e405766c9ab5aa2c546"
 const LOCKED_PATH := "res://assets/ui/visual/phase163/rack/rack_locked_planter_phase163_v1.png"
 const LOCKED_SHA256 := "9c362af2fdbf6c32d818ca174692db60d2b806d579ec3ed80578b99addc43706"
+const ADDITIONAL_SPECIES_SOURCES := {
+	"res://assets/plants/comic/bay_laurel_seed_v1.png": "90a806f8266ee1de0a4c1c93004d4d55a32b065ee1fee3dca72f835b8bfaca76",
+	"res://assets/plants/comic/bay_laurel_sprout_v1.png": "70dd1e891b1cbff0e98488f138ffbbbf56ca4deb5b784a2c4eabfed8027313e4",
+	"res://assets/plants/comic/bay_laurel_young_v1.png": "0a0b491c37ac282411b1248cab2c524589a3e06ec05d5a9bc73cf1b7a0b0b814",
+	"res://assets/plants/comic/bay_laurel_mature_v1.png": "edcd47ac3fcda35abda4671b430439f6c88b6d94174fcb87aece771c908a0da6",
+	"res://assets/plants/comic/bay_laurel_sick_v1.png": "bdbf547e7eb722618cdfc72f2d794162b34ea8abb97888498906b5aa41ee5402",
+	"res://assets/plants/comic/bay_laurel_harvest_ready_v1.png": "1828b705a396794dedfa5974784181c92b097c2c399fbdb7bdc757cc8be435dd",
+}
 const VIEWPORTS := [Vector2(432, 780), Vector2(360, 620)]
 const STATE_IDS := ["seed", "sprout", "young", "mature", "sick", "harvest_ready"]
 const STORAGE_STAGES := [PlantSimulation.Stage.HARVESTED, PlantSimulation.Stage.DRYING, PlantSimulation.Stage.DRY, PlantSimulation.Stage.PACKAGED]
@@ -40,12 +48,12 @@ static func run(suite: SceneTree) -> void:
 		and str(manifest.get("schema", "")) == "phase170_rack_saucer_v1"
 		and str(manifest.get("measurement", "")) == "alpha_gt_127_last_60px_relative_to_visible_floor_v1"
 		and str(manifest.get("source_policy", "")) == "all_existing_pngs_unchanged"
-		and catalog.size() == 11 and samples.size() == 67 and paths.size() == 67
-		and declared.size() == 67 and _same_keys(paths, declared)
+		and catalog.size() == 12 and samples.size() == 73 and paths.size() == 73
+		and declared.size() == 73 and _same_keys(paths, declared)
 		and FileAccess.get_sha256(HISTORICAL_MANIFEST) == HISTORICAL_MANIFEST_SHA256,
-		"Fáze 170 mapuje přesně 11×6 stavových PNG a jeden prázdný květináč; historický manifest Phase151 zůstává nezměněný"
+		"Fáze 170 mapuje přesně 12×6 stavových PNG a jeden prázdný květináč; historický manifest Phase151 zůstává nezměněný"
 	)
-	if samples.size() != 67 or declared.size() != 67:
+	if samples.size() != 73 or declared.size() != 73:
 		return
 	var measured := _test_source_footprints(suite, samples, declared, historical)
 	var saucer_aspect := _test_saucer_asset(suite, manifest)
@@ -115,7 +123,7 @@ static func _test_source_footprints(suite: SceneTree, samples: Array, declared: 
 		var path := str(sample.path)
 		var record: Dictionary = declared.get(path, {})
 		var footprint := Grounding.source_footprint(path)
-		var expected_sha := str(APPROVED_REPAIRS.get(path, original_hashes.get(path, "")))
+		var expected_sha := str(APPROVED_REPAIRS.get(path, original_hashes.get(path, ADDITIONAL_SPECIES_SOURCES.get(path, ""))))
 		var source_valid := not expected_sha.is_empty() and FileAccess.get_sha256(path) == expected_sha \
 			and str(record.get("source_sha256", "")).to_lower() == expected_sha \
 			and str(footprint.get("source_sha256", "")).to_lower() == expected_sha
@@ -133,7 +141,7 @@ static func _test_source_footprints(suite: SceneTree, samples: Array, declared: 
 		measurements_exact = measurements_exact and exact
 		if not exact:
 			_append_error(errors, path + ": nesouhlasí zdroj nebo dolní alfa pás")
-	suite._check(sources_intact, "Fáze 170 zachová bajty všech 67 PNG a jejich původní SHA z Phase151 včetně samostatně připnutého EMPTY")
+	suite._check(sources_intact, "Fáze 170 zachová bajty všech 73 PNG a jejich původní SHA z Phase151 včetně samostatně připnutého EMPTY")
 	var repairs_valid := true
 	for path: String in APPROVED_REPAIRS:
 		var config := ConfigFile.new()
@@ -145,8 +153,8 @@ static func _test_source_footprints(suite: SceneTree, samples: Array, declared: 
 			and image != null and image.get_used_rect().position.y > 2
 	suite._check(repairs_valid, "Tři schválené opravy zachovají prostor nad rostlinou, lossless import s mipmapami a nejvýše 640px runtime texturu")
 	suite._check(
-		measurements_exact and measured.size() == 67,
-		"Fáze 170 všech 67 kontaktů a šířek odpovídá nezávislému měření alfa>127 v posledních 60 px nad skutečným dnem: %s" % "; ".join(errors)
+		measurements_exact and measured.size() == 73,
+		"Fáze 170 všech 73 kontaktů a šířek odpovídá nezávislému měření alfa>127 v posledních 60 px nad skutečným dnem: %s" % "; ".join(errors)
 	)
 	return measured
 
@@ -249,7 +257,7 @@ static func _test_layout_matrix(suite: SceneTree, rack: Rack, samples: Array, me
 				rack.animation_time = 3.375
 				var later: Dictionary = rack._rack_slot_geometry(slot_index, slot_rect, plant)
 				fixed_contact = fixed_contact and _same_layout(live, later) and later.get("texture", null) == texture
-	suite._check(geometry_valid and combinations == 1340, "Fáze 170 všech 67 PNG × 2 viewporty × 10 slotů zachová velikost sprite, měřený kontakt v podmisce, její poměr stran a odstup od cedulky: %s" % "; ".join(errors))
+	suite._check(geometry_valid and combinations == 1460, "Fáze 170 všech 73 PNG × 2 viewporty × 10 slotů zachová velikost sprite, měřený kontakt v podmisce, její poměr stran a odstup od cedulky: %s" % "; ".join(errors))
 	suite._check(runtime_matches and texture_routes_unchanged, "Fáze 170 skutečný helper racku používá přesně auditovanou geometrii a stejné původní textury všech 67 stavových assetů")
 	suite._check(fixed_contact, "Fáze 170 změna času animace neposouvá květináč vůči pevně ukotvené podmisce ani nemění jeho rozměry")
 

@@ -326,6 +326,7 @@ foreach ($forbiddenEntry in $forbiddenEntries) {
     }
 }
 Assert-AndroidQaDonorPayloadContract -Entries $apkEntries -Format APK
+Assert-AndroidLicensePayloadContract -ArchivePath $apkPath -ProjectRoot $projectRoot -Format APK
 Write-Output 'APK_PAYLOAD_CHECK=PASSED'
 
 $apkAnalyzerRoot = Join-Path $androidSdkRoot 'cmdline-tools\latest'

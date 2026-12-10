@@ -5,6 +5,7 @@ extends "res://scripts/ui/player_room_collection_view.gd"
 signal workshop_requested
 signal teahouse_embedding_changed(embedded: bool)
 const WorkshopBackground := preload("res://assets/ui/workshop/bazal_workshop_painted_shelves_v2.png")
+const EMBEDDED_FLOOR_EXTENSION := 60.0
 var teahouse_embedded := false
 var workbench_button: Button
 var title_card: PanelContainer
@@ -105,7 +106,7 @@ func _layout_navigation() -> void:
 			hint.position = Vector2(54,maxf(574,workbench_button.position.y+workbench_button.size.y+8))
 			var caption_size := maxi(10,ceili(10/embedded_ui_scale))
 			hint.add_theme_font_size_override("font_size",caption_size)
-			hint.size = Vector2(324,maxf(24,hint.get_theme_font("font").get_multiline_string_size(hint.text,HORIZONTAL_ALIGNMENT_CENTER,324,caption_size).y))
+			hint.size = Vector2(324,maxf(24,hint.get_theme_font("font").get_multiline_string_size(GameLocale.text(hint.text),HORIZONTAL_ALIGNMENT_CENTER,324,caption_size).y))
 		return
 	back_button.position = Vector2(12, 10)
 	back_button.size = Vector2(64, 64)
@@ -211,6 +212,10 @@ func set_room_decorations(slot_ids: Array[String], catalog: Dictionary) -> void:
 func _draw() -> void:
 	if size.x <= 0 or size.y <= 0:
 		return
+	# The embedded hub owns the single full-screen painting. Keep this Control
+	# and its children for the approved workbench, pet and decoration geometry.
+	if teahouse_embedded:
+		return
 	var art := scene_art_rect()
 	# Preserve the approved phone canvas. Quiet sage margins on wide screens keep
 	# the complete painting visible without stretching its furniture or tools.
@@ -223,7 +228,7 @@ func _draw() -> void:
 	draw_texture_rect(WorkshopBackground, art, false)
 	var palette := _palette_for_theme(selected_theme_id)
 	if palette.tint.a > 0:
-		draw_rect(Rect2(Vector2.ZERO, size), palette.tint)
+		draw_rect(Rect2(Vector2.ZERO,size), palette.tint)
 
 
 func scene_art_rect(canvas := Vector2.ZERO) -> Rect2:

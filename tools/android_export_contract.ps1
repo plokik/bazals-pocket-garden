@@ -1,3 +1,5 @@
+. (Join-Path $PSScriptRoot 'android_ads_configuration.ps1')
+
 function ConvertFrom-GodotConfigValue {
     param([AllowEmptyString()][string]$Value)
 
@@ -73,8 +75,8 @@ function Assert-AndroidPresetSetContract {
     param(
         [Parameter(Mandatory = $true)][string]$ProjectRoot,
         [Parameter(Mandatory = $true)][string]$PresetName,
-        [string]$ExpectedVersionName = '0.71.0-rc61',
-        [int]$ExpectedVersionCode = 78,
+        [string]$ExpectedVersionName = '0.72.0-rc62',
+        [int]$ExpectedVersionCode = 79,
         [int]$ExpectedSaveSchema = 48
     )
 
@@ -160,6 +162,76 @@ function Assert-AndroidPresetSetContract {
     return $selected[0]
 }
 
+function Get-AndroidLicenseSourcePaths {
+    param([Parameter(Mandatory = $true)][string]$ProjectRoot)
+    $catalogPath = 'assets/licenses/third_party_notices.json'
+    $catalog = Get-Content -LiteralPath (Join-Path $ProjectRoot $catalogPath) -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($catalog.schema_version -ne 1 -or @($catalog.sections).Count -lt 1) {
+        throw 'Offline notices catalog is missing or invalid.'
+    }
+    $paths = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($path in @($catalogPath, 'assets/fonts/OFL-Poppins.txt', 'assets/licenses/GODOT-LICENSE.txt', 'assets/licenses/GODOT-COPYRIGHT.txt')) {
+        [void]$paths.Add($path)
+    }
+    $ids = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($section in $catalog.sections) {
+        if ([string]::IsNullOrWhiteSpace($section.id) -or -not $ids.Add([string]$section.id)) {
+            throw 'Offline notices catalog has an empty or duplicate section ID.'
+        }
+        if ([string]::IsNullOrWhiteSpace($section.text_path)) { continue }
+        if ($section.text_path -cnotmatch '^res://assets/(licenses/[A-Za-z0-9_.-]+\.txt|fonts/OFL-Poppins\.txt)$') {
+            throw "Offline notices catalog has an unsupported source path: $($section.id)"
+        }
+        [void]$paths.Add($section.text_path.Substring(6))
+    }
+    foreach ($path in $paths) {
+        if (-not (Test-Path -LiteralPath (Join-Path $ProjectRoot $path) -PathType Leaf)) {
+            throw "Source license text is missing: $path"
+        }
+    }
+    return @($paths | Sort-Object)
+}
+
+function Assert-AndroidLicensePayloadContract {
+    param(
+        [Parameter(Mandatory = $true)][string]$ArchivePath,
+        [Parameter(Mandatory = $true)][string]$ProjectRoot,
+        [Parameter(Mandatory = $true)][ValidateSet('APK', 'AAB')][string]$Format
+    )
+
+    Add-Type -AssemblyName System.IO.Compression
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $prefix = if ($Format -eq 'APK') { 'assets/' } else { 'base/assets/' }
+    $licensePaths = @(Get-AndroidLicenseSourcePaths -ProjectRoot $ProjectRoot)
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($ArchivePath)
+    try {
+        foreach ($relativePath in $licensePaths) {
+            $sourcePath = Join-Path $ProjectRoot $relativePath.Replace('/', '\')
+            if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
+                throw "Source license text is missing: $relativePath"
+            }
+            $entry = $archive.GetEntry($prefix + $relativePath)
+            if ($null -eq $entry -or $entry.Length -eq 0) {
+                throw "$Format is missing a required license text: $relativePath"
+            }
+            $stream = $entry.Open()
+            $hasher = [System.Security.Cryptography.SHA256]::Create()
+            try {
+                $embeddedHash = [BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '')
+            } finally {
+                $hasher.Dispose()
+                $stream.Dispose()
+            }
+            if ($embeddedHash -cne (Get-FileHash -LiteralPath $sourcePath -Algorithm SHA256).Hash) {
+                throw "$Format license text does not match the source: $relativePath"
+            }
+        }
+    } finally {
+        $archive.Dispose()
+    }
+    Write-Output "${Format}_LICENSE_TEXTS_CHECK=PASSED"
+}
+
 function Assert-AndroidQaDonorPayloadContract {
     param(
         [Parameter(Mandatory = $true)][string[]]$Entries,
@@ -185,11 +257,80 @@ function Assert-AndroidQaDonorPayloadContract {
     Write-Output "${Format}_QA_DONOR_PAYLOAD_CHECK=PASSED"
 }
 
+function Assert-AndroidReleaseManifestFlags {
+    param([Parameter(Mandatory = $true)][string]$ManifestText)
+
+    # Read actual application attributes in the Android namespace, not matching
+    # strings in comments, metadata values or unrelated manifest elements.
+    $document = [System.Xml.XmlDocument]::new()
+    $document.XmlResolver = $null
+    try { $document.LoadXml($ManifestText) } catch { throw 'Release Android manifest is not valid XML.' }
+    $applications = @($document.SelectNodes('/manifest/application'))
+    if ($applications.Count -ne 1) { throw 'Release Android manifest must contain exactly one application.' }
+    $androidNamespace = 'http://schemas.android.com/apk/res/android'
+    foreach ($flag in @('debuggable', 'testOnly')) {
+        if (-not $applications[0].HasAttribute($flag, $androidNamespace)) { continue }
+        $value = $applications[0].GetAttribute($flag, $androidNamespace)
+        if ($value -cnotin @('false', '0')) {
+            throw "Release Android manifest must disable android:$flag; found '$value'."
+        }
+    }
+}
+
+function Assert-AndroidAabSignatureContract {
+    param(
+        [Parameter(Mandatory = $true)][string]$ArchivePath,
+        [Parameter(Mandatory = $true)][string]$JavaPath,
+        [Parameter(Mandatory = $true)][string]$VerifierSourcePath,
+        [Parameter(Mandatory = $true)][string]$ExpectedSignerSha256,
+        [Parameter(Mandatory = $true)][string]$LogPath
+    )
+
+    if ($ExpectedSignerSha256 -cnotmatch '^[0-9A-Fa-f]{64}$') {
+        throw 'Expected AAB payload signer must contain exactly 64 SHA-256 hex digits.'
+    }
+    $beforeHash = (Get-FileHash -LiteralPath $ArchivePath -Algorithm SHA256).Hash
+    $previousErrorAction = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $verification = @(& $JavaPath --source 17 $VerifierSourcePath $ArchivePath $ExpectedSignerSha256 2>&1)
+        $verificationExit = $LASTEXITCODE
+    } finally { $ErrorActionPreference = $previousErrorAction }
+    [System.IO.File]::WriteAllLines($LogPath, [string[]]$verification, [System.Text.UTF8Encoding]::new($false))
+    $text = $verification -join "`n"
+    if ($verificationExit -ne 0 -or $text -notmatch '(?m)^AAB_SIGNED_PAYLOAD_CHECK=PASSED\s*$') {
+        throw "AAB payload signature verification failed. See $LogPath"
+    }
+    if ((Get-FileHash -LiteralPath $ArchivePath -Algorithm SHA256).Hash -cne $beforeHash) {
+        throw 'AAB changed during payload signature verification.'
+    }
+    Write-Output 'AAB_SIGNED_PAYLOAD_CHECK=PASSED'
+}
+
 function Assert-AndroidMergedManifestContract {
     param(
         [Parameter(Mandatory = $true)][string]$ManifestText,
-        [Parameter(Mandatory = $true)]$PresetContract
+        [Parameter(Mandatory = $true)]$PresetContract,
+        $AdsConfiguration = $null
     )
+
+    if ($null -eq $AdsConfiguration) {
+        if ($PresetContract.Name -ceq 'Android Release AAB') {
+            throw 'Release manifest verification requires an explicit ads configuration.'
+        }
+        $AdsConfiguration = Resolve-AndroidAdsConfiguration -BuildType Debug
+    }
+    if ($PresetContract.Name -cne 'Android Release AAB' -and $AdsConfiguration.BuildType -ine 'Debug') {
+        throw 'Debug APK manifest must use the debug ads configuration.'
+    }
+    if ($PresetContract.Name -ceq 'Android Release AAB' -and $AdsConfiguration.BuildType -ine 'Release') {
+        throw 'Release AAB manifest must use the release ads configuration.'
+    }
+    Assert-AndroidAdsManifestContract -ManifestText $ManifestText -AdsConfiguration $AdsConfiguration
+
+    if ($PresetContract.Name -ceq 'Android Release AAB') {
+        Assert-AndroidReleaseManifestFlags -ManifestText $ManifestText
+    }
 
     $requiredPatterns = @(
         ('package="' + [regex]::Escape($PresetContract.PackageName) + '"'),
@@ -206,7 +347,6 @@ function Assert-AndroidMergedManifestContract {
         'android.permission.RECEIVE_BOOT_COMPLETED',
         'com.howtogrow.notifications.CareNotificationReceiver',
         'com.howtogrow.notifications.CareBootReceiver'
-        'ca-app-pub-3940256099942544~3347511713'
     )
     foreach ($pattern in $requiredPatterns) {
         if ($ManifestText -notmatch $pattern) {
@@ -270,7 +410,7 @@ function Assert-AndroidDexPrivacyContract {
             throw "Android artifact contains a forbidden analytics, ads, billing, attribution or social SDK token: $token"
         }
     }
-    foreach ($required in @('com.howtogrow.ads.RewardedWheelBridge', 'com.google.android.gms.ads')) {
+    foreach ($required in @('com.howtogrow.ads.RewardedWheelBridge', 'com.google.android.gms.ads', 'com.google.android.ump')) {
         if ($DexPackagesText -notmatch [regex]::Escape($required)) {
             throw "Android artifact is missing the test rewarded ads bridge: $required"
         }

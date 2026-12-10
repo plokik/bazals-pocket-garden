@@ -233,7 +233,11 @@ func close() -> void:
 	if busy:
 		var state: Dictionary = ads.state()
 		var wheel: RefCounted = game.session.fortune_wheel
-		if not spinning and state.get("status","") == "loading" and wheel.pending.get("id","") == state.get("id"):
+		if not spinning and _can_leave_pending_receipt(state):
+			# The ad already closed. Hide the wheel without canceling its earned
+			# reservation; native receipt retries and normal polling continue.
+			pass
+		elif not spinning and state.get("status","") == "loading" and wheel.pending.get("id","") == state.get("id"):
 			if not wheel.cancel(str(state.id),_persist): return
 			ads.acknowledge(str(state.id))
 			busy = false
@@ -245,6 +249,9 @@ func close() -> void:
 	pending_return_seconds = 0.0
 	if elapsed > 0.0:
 		game._present_return_summary(elapsed)
+
+func _can_leave_pending_receipt(state: Dictionary) -> bool:
+	return state.get("status", "") == "receipt" and not bool(state.get("ad_visible", true))
 
 func refresh(now := -1.0) -> void:
 	var wheel: RefCounted = game.session.fortune_wheel
@@ -259,10 +266,16 @@ func refresh(now := -1.0) -> void:
 		launcher.disabled = game._is_blocking_modal_open()
 	turns.text = "ZDARMA %d / 1     ZA REKLAMU %d / 2" % [0 if wheel.free_used else 1,2-wheel.ad_spins]
 	reset_label.text = "Obnova za %s\nKaždý den v 00:00 UTC" % countdown
-	close_button.disabled = busy and (spinning or ads.state().get("status","") != "loading")
+	var ad_state: Dictionary = ads.state()
+	close_button.disabled = busy and (spinning or (ad_state.get("status","") != "loading" and not _can_leave_pending_receipt(ad_state)))
 	action.disabled = busy or SaveManager.writes_blocked
 	if busy:
-		action.text = "KOLO SE TOČÍ…" if spinning else "NAČÍTÁM TESTOVACÍ REKLAMU…"
+		var loading_caption := "NAČÍTÁM TESTOVACÍ REKLAMU…" if ad_state.get("ads_mode", "test") != "production" else "NAČÍTÁM REKLAMU…"
+		action.text = "KOLO SE TOČÍ…" if spinning else loading_caption
+		if not spinning and ad_state.get("status", "") == "consent":
+			action.text = "NASTAVENÍ SOUKROMÍ…"
+		elif not spinning and ad_state.get("status", "") == "receipt":
+			action.text = "UKLÁDÁM ODMĚNU…"
 	elif not wheel.pending.is_empty():
 		action.text = "DOKONČIT ROZTOČENÍ"
 	elif not wheel.free_used:
@@ -298,7 +311,7 @@ func _on_action() -> void:
 		_settle(str(wheel.pending.id),false)
 	else:
 		busy = true
-		message.text = "Testovací reklama · odměna po dokončení."
+		message.text = "Testovací reklama · odměna po dokončení." if ads.state().get("ads_mode", "test") != "production" else "Reklama · odměna po dokončení."
 		if not ads.request(str(wheel.pending.id)):
 			wheel.cancel(str(wheel.pending.id),_persist)
 			busy = false
@@ -315,6 +328,7 @@ func _poll_ad() -> void:
 		ads.acknowledge(id)
 	elif not wheel.pending.is_empty() and wheel.pending.kind == "ad":
 		if id == wheel.pending.id:
+			if status in ["consent", "receipt", "loading", "showing"]: busy = true
 			if bool(state.get("earned",false)):
 				var result: Dictionary = wheel.settle(game.session,id,true,Time.get_unix_time_from_system(),_persist)
 				if not result.is_empty():
@@ -328,10 +342,10 @@ func _poll_ad() -> void:
 		elif status == "idle":
 			# Interrupted before earning, or a reservation from a different device.
 			wheel.cancel(str(wheel.pending.id),_persist)
-	elif not id.is_empty() and status not in ["showing","loading"]:
+	elif not id.is_empty() and status not in ["consent","receipt","showing","loading"]:
 		# A receipt from a replaced profile must never reward the new profile.
 		ads.acknowledge(id)
-	if status not in ["loading","showing"]:
+	if status not in ["consent","receipt","loading","showing"]:
 		if not spinning: busy = false
 		if not deferred_result.is_empty():
 			var result := deferred_result

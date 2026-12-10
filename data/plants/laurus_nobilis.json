@@ -1,0 +1,90 @@
+{
+  "id": "laurus_nobilis",
+  "display_name": "Bobkový list",
+  "short_name": "Bobkový list",
+  "ui_name": "Bobkový list",
+  "variety": "Nobilis",
+  "category": "Bylinky",
+  "rarity": "rare",
+  "catalog_order": 120,
+  "collection_visible": true,
+  "starter_seed_count": 0,
+  "acquisition_sources": [
+    "botanist",
+    "mastery",
+    "harvest_drop",
+    "botanical_pack"
+  ],
+  "behavior_ids": [
+    "resilient_leaves"
+  ],
+  "accent_hex": "#689547",
+  "seed_preview_texture": "res://assets/plants/comic/bay_laurel_sprout_v1.png",
+  "herbarium_texture": "res://assets/plants/comic/bay_laurel_mature_v1.png",
+  "stage_textures": {
+    "seed": "res://assets/plants/comic/bay_laurel_seed_v1.png",
+    "sprout": "res://assets/plants/comic/bay_laurel_sprout_v1.png",
+    "young": "res://assets/plants/comic/bay_laurel_young_v1.png",
+    "mature": "res://assets/plants/comic/bay_laurel_mature_v1.png",
+    "sick": "res://assets/plants/comic/bay_laurel_sick_v1.png",
+    "harvest_ready": "res://assets/plants/comic/bay_laurel_harvest_ready_v1.png"
+  },
+  "seed_care_description": "slunce až polostín, propustný substrát a mírná zálivka · ideálně přibližně 16 hodin",
+  "shop_description": "Vavřín vznešený s lesklými voňavými listy. Má rád světlo a půdu, která nezůstává přemokřená.",
+  "shop_badge": "STŘEDOMOŘSKÝ KEŘ",
+  "shop_unlock_level": 5,
+  "botanist_shop_order": 120,
+  "shop_stock_base": 1,
+  "shop_stock_cycle": [
+    1,
+    0,
+    0,
+    1
+  ],
+  "growth_seconds": 57600.0,
+  "minimum_growth_efficiency": 0.32,
+  "care_issue_limit": 2,
+  "freshness_grace_seconds": 14400.0,
+  "freshness_decay_seconds": 10800.0,
+  "minimum_freshness_factor": 0.65,
+  "critical_wilt_seconds": 7200.0,
+  "critical_death_seconds": 10800.0,
+  "biological_days_to_harvest": 120.0,
+  "drying_seconds": 14400.0,
+  "initial_moisture": 48.0,
+  "initial_nutrients": 42.0,
+  "water_loss_per_hour": 1.8,
+  "nutrient_loss_per_hour": 0.75,
+  "ideal_moisture_min": 35.0,
+  "ideal_moisture_max": 65.0,
+  "ideal_nutrients_min": 26.0,
+  "ideal_nutrients_max": 62.0,
+  "ideal_temperature_min": 17.0,
+  "ideal_temperature_max": 27.0,
+  "ideal_humidity_min": 35.0,
+  "ideal_humidity_max": 65.0,
+  "ideal_ph_min": 6.0,
+  "ideal_ph_max": 7.5,
+  "max_live_biomass_g": 52.0,
+  "base_fresh_yield_g": 36.0,
+  "dry_matter_ratio": 0.32,
+  "dried_price_per_g": 7.8,
+  "seed_price": 34,
+  "xp_harvest": 34,
+  "xp_sale": 42,
+  "knowledge_intro": "Bobkový list je list vavřínu vznešeného, stálezeleného středomořského keře. Jeho lesklé, kožovité listy voní a používají se jako koření. V květináči mu dopřej světlo, propustný substrát a mírnou zálivku. Mezi zaléváním nech povrch půdy lehce proschnout a chraň jej před silným mrazem.",
+  "sources": [
+    {
+      "title": "Royal Horticultural Society – Bay",
+      "url": "https://www.rhs.org.uk/herbs/bay/grow-your-own"
+    },
+    {
+      "title": "NC State Extension – Laurus nobilis",
+      "url": "https://plants.ces.ncsu.edu/plants/laurus-nobilis/"
+    },
+    {
+      "title": "Illinois Extension – Bay Laurel",
+      "url": "https://extension.illinois.edu/herbs/bay-laurel"
+    }
+  ]
+}

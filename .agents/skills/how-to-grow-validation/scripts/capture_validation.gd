@@ -858,7 +858,7 @@ func _capture() -> void:
 		quit(2)
 		return
 	await _settle(instance)
-	instance.herbarium_scroll.scroll_vertical = 4096
+	instance._open_herbarium_species(LAVENDER_SPECIES_ID)
 	await process_frame
 	await process_frame
 	if not _save_full_viewport("comic-lavender-herbarium-locked.png"):
@@ -869,7 +869,7 @@ func _capture() -> void:
 		quit(2)
 		return
 	await _settle(instance)
-	instance.herbarium_scroll.scroll_vertical = 4096
+	instance._open_herbarium_species(LAVENDER_SPECIES_ID)
 	await process_frame
 	await process_frame
 	if not _save_full_viewport("comic-lavender-herbarium-discovered.png"):
@@ -974,7 +974,7 @@ func _capture() -> void:
 		quit(2)
 		return
 	await _settle(instance)
-	instance.herbarium_scroll.scroll_vertical = 4096
+	instance._open_herbarium_species(CHIVES_SPECIES_ID)
 	await process_frame
 	await process_frame
 	if not _save_full_viewport("comic-chives-herbarium-locked.png"):
@@ -985,7 +985,7 @@ func _capture() -> void:
 		quit(2)
 		return
 	await _settle(instance)
-	instance.herbarium_scroll.scroll_vertical = 4096
+	instance._open_herbarium_species(CHIVES_SPECIES_ID)
 	await process_frame
 	await process_frame
 	if not _save_full_viewport("comic-chives-herbarium-discovered.png"):
@@ -1059,7 +1059,7 @@ func _capture() -> void:
 		quit(2)
 		return
 	await _settle(instance)
-	instance.herbarium_scroll.scroll_vertical = 4096
+	instance._open_herbarium_species(MARJORAM_SPECIES_ID)
 	await process_frame
 	await process_frame
 	if not _save_full_viewport("comic-marjoram-herbarium-locked.png"):
@@ -1070,7 +1070,7 @@ func _capture() -> void:
 		quit(2)
 		return
 	await _settle(instance)
-	instance.herbarium_scroll.scroll_vertical = 4096
+	instance._open_herbarium_species(MARJORAM_SPECIES_ID)
 	await process_frame
 	await process_frame
 	if not _save_full_viewport("comic-marjoram-herbarium-discovered.png"):
@@ -1144,7 +1144,7 @@ func _capture() -> void:
 		quit(2)
 		return
 	await _settle(instance)
-	instance.herbarium_scroll.scroll_vertical = 4096
+	instance._open_herbarium_species(PARSLEY_SPECIES_ID)
 	await process_frame
 	await process_frame
 	if not _save_full_viewport("comic-parsley-herbarium-locked.png"):
@@ -1155,7 +1155,7 @@ func _capture() -> void:
 		quit(2)
 		return
 	await _settle(instance)
-	instance.herbarium_scroll.scroll_vertical = 4096
+	instance._open_herbarium_species(PARSLEY_SPECIES_ID)
 	await process_frame
 	await process_frame
 	if not _save_full_viewport("comic-parsley-herbarium-discovered.png"):
@@ -1230,7 +1230,7 @@ func _capture() -> void:
 		quit(2)
 		return
 	await _settle(instance)
-	instance.herbarium_scroll.scroll_vertical = 4096
+	instance._open_herbarium_species(LEMON_BALM_SPECIES_ID)
 	await process_frame
 	await process_frame
 	if not _save_full_viewport("comic-lemon-balm-herbarium-locked.png"):
@@ -1241,7 +1241,7 @@ func _capture() -> void:
 		quit(2)
 		return
 	await _settle(instance)
-	instance.herbarium_scroll.scroll_vertical = 4096
+	instance._open_herbarium_species(LEMON_BALM_SPECIES_ID)
 	await process_frame
 	await process_frame
 	if not _save_full_viewport("comic-lemon-balm-herbarium-discovered.png"):
@@ -1357,8 +1357,7 @@ func _capture() -> void:
 		quit(2)
 		return
 	await _settle(instance)
-	var sage_card: Dictionary = instance.herbarium_cards.get(SAGE_SPECIES_ID, {})
-	instance.herbarium_scroll.ensure_control_visible(sage_card.get("panel") as Control)
+	instance._open_herbarium_species(SAGE_SPECIES_ID)
 	await process_frame
 	await process_frame
 	if not _save_full_viewport("comic-sage-herbarium-locked.png"):
@@ -1369,8 +1368,7 @@ func _capture() -> void:
 		quit(2)
 		return
 	await _settle(instance)
-	sage_card = instance.herbarium_cards.get(SAGE_SPECIES_ID, {})
-	instance.herbarium_scroll.ensure_control_visible(sage_card.get("panel") as Control)
+	instance._open_herbarium_species(SAGE_SPECIES_ID)
 	await process_frame
 	await process_frame
 	if not _save_full_viewport("comic-sage-herbarium-discovered.png"):
@@ -1790,6 +1788,7 @@ func _prepare_phase92_herbarium_completion_state(instance) -> void:
 		instance.session._discover_species(species_id)
 	instance._set_guide_modal_open(false, false)
 	instance._set_herbarium_open(true)
+	instance._open_herbarium_collection()
 	instance._refresh_herbarium()
 	instance.herbarium_scroll.scroll_vertical = 0
 	instance.herbarium_modal.set_meta("capture_state", "phase92_herbarium_completion_report_only_v1")
@@ -3034,6 +3033,7 @@ func _prepare_phase12_herbarium_state(instance) -> void:
 		"orders_completed": 0, "total_dry_g": 5.2, "claimed_tier": 1,
 	}
 	instance._set_herbarium_open(true)
+	instance.herbarium_presenter.stop_glasses_glint()
 	instance.herbarium_status_label.text = "Bazalka má novou hodnost k vyzvednutí. Máta roste k dalšímu cíli."
 
 
@@ -3401,6 +3401,7 @@ func _prepare_phase81_lavender_herbarium_state(instance, discovered: bool) -> bo
 	instance._set_seed_selector_open(false)
 	_set_phase81_lavender_discovery(instance, discovered)
 	instance._set_herbarium_open(true)
+	instance._open_herbarium_collection()
 	instance._refresh_ui()
 	instance.herbarium_modal.set_meta(
 		"capture_state",
@@ -3616,6 +3617,7 @@ func _prepare_phase83_chives_herbarium_state(instance, discovered: bool) -> bool
 	instance._set_seed_selector_open(false)
 	_set_phase83_chives_discovery(instance, discovered)
 	instance._set_herbarium_open(true)
+	instance._open_herbarium_collection()
 	instance._refresh_ui()
 	instance.herbarium_modal.set_meta(
 		"capture_state",
@@ -3843,6 +3845,7 @@ func _prepare_phase84_marjoram_herbarium_state(instance, discovered: bool) -> bo
 	instance._set_seed_selector_open(false)
 	_set_phase84_marjoram_discovery(instance, discovered)
 	instance._set_herbarium_open(true)
+	instance._open_herbarium_collection()
 	instance._refresh_ui()
 	instance.herbarium_modal.set_meta(
 		"capture_state",
@@ -4076,6 +4079,7 @@ func _prepare_phase85_parsley_herbarium_state(instance, discovered: bool) -> boo
 	instance._set_seed_selector_open(false)
 	_set_phase85_parsley_discovery(instance, discovered)
 	instance._set_herbarium_open(true)
+	instance._open_herbarium_collection()
 	instance._refresh_ui()
 	instance.herbarium_modal.set_meta(
 		"capture_state",
@@ -4315,6 +4319,7 @@ func _prepare_phase86_lemon_balm_herbarium_state(instance, discovered: bool) -> 
 	instance._set_seed_selector_open(false)
 	_set_phase86_lemon_balm_discovery(instance, discovered)
 	instance._set_herbarium_open(true)
+	instance._open_herbarium_collection()
 	instance._refresh_ui()
 	instance.herbarium_modal.set_meta(
 		"capture_state",
@@ -4561,6 +4566,7 @@ func _prepare_phase95_sage_herbarium_state(instance, discovered: bool) -> bool:
 	instance._set_seed_selector_open(false)
 	_set_phase95_sage_discovery(instance, discovered)
 	instance._set_herbarium_open(true)
+	instance._open_herbarium_collection()
 	instance._refresh_ui()
 	instance.herbarium_modal.set_meta(
 		"capture_state",

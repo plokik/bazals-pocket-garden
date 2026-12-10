@@ -625,7 +625,7 @@ func _draw_plant_drag_hint() -> void:
 		return
 	var hint_rect := Rect2(8.0, size.y - 34.0, maxf(1.0, size.x - 16.0), 28.0)
 	draw_rect(hint_rect, Color(0.03, 0.14, 0.18, 0.92))
-	draw_string(FontSemiBold, hint_rect.position + Vector2(5.0, 18.0), message, HORIZONTAL_ALIGNMENT_CENTER, hint_rect.size.x - 10.0, 10, ComicUITheme.CREAM)
+	draw_string(FontSemiBold, hint_rect.position + Vector2(5.0, 18.0), GameLocale.text(message), HORIZONTAL_ALIGNMENT_CENTER, hint_rect.size.x - 10.0, 10, ComicUITheme.CREAM)
 
 
 func _is_phase149_canonical_target_state() -> bool:
@@ -738,8 +738,8 @@ func _draw_painted_title_overlay() -> void:
 	var text_width := panel_rect.size.x - 32.0
 	var title_line := Rect2(panel_rect.position + Vector2(16.0, 15.0), Vector2(text_width, 20.0))
 	var subtitle_line := Rect2(panel_rect.position + Vector2(16.0, 38.0), Vector2(text_width, 10.0))
-	draw_string(FontExtraBold, PaintedDetailArt.centered_text_baseline(FontExtraBold, 17, title_line), "MŮJ POKOJ", HORIZONTAL_ALIGNMENT_CENTER, text_width, 17, ComicUITheme.INK)
-	draw_string(FontSemiBold, PaintedDetailArt.centered_text_baseline(FontSemiBold, 8, subtitle_line), "DEKORACE · ÚSPĚCHY · MAZLÍČEK", HORIZONTAL_ALIGNMENT_CENTER, text_width, 8, ComicUITheme.NAVY)
+	draw_string(FontExtraBold, PaintedDetailArt.centered_text_baseline(FontExtraBold, 17, title_line), GameLocale.text("MŮJ POKOJ"), HORIZONTAL_ALIGNMENT_CENTER, text_width, 17, ComicUITheme.INK)
+	draw_string(FontSemiBold, PaintedDetailArt.centered_text_baseline(FontSemiBold, 8, subtitle_line), GameLocale.text("DEKORACE · ÚSPĚCHY · MAZLÍČEK"), HORIZONTAL_ALIGNMENT_CENTER, text_width, 8, ComicUITheme.NAVY)
 
 
 func _draw_title(_palette: Dictionary) -> void:

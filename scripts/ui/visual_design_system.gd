@@ -612,6 +612,7 @@ static var ASSET_PROFILES := {
 	"player_room_approved_full_master": _profile("environment_plate", "res://assets/ui/player_room/player_room_interior_phase146_approved_full_v1.png", Vector2(432.0, 780.0), Vector2(0.5, 0.5), 20),
 	"player_room_fixed_decor_layer": _profile("room_collectible", "res://assets/ui/visual/phase146/player_room_fixed_decor_layer_v3.png", Vector2(432.0, 780.0), Vector2(0.5, 0.5), 40),
 	"storage_workshop_background": _profile("environment_plate", "res://assets/ui/visual/phase128/storage_workshop_backdrop_v2.png", Vector2(432.0, 780.0), Vector2(0.5, 0.5), 0),
+	"workshop_full_bleed_background": _workshop_full_bleed_profile(),
 	"measurement_corner_background": _measurement_phase154_environment_profile("res://assets/ui/visual/phase128/measurement_corner_backdrop_v1.png"),
 	"shop_merchant_background": _shop_phase153_environment_profile("res://assets/ui/merchant/botanist_shop_counter_v2.png"),
 	"herbarium_phase155_background": _herbarium_phase155_environment_profile(HERBARIUM_PHASE155_BACKDROP_ASSET),
@@ -860,6 +861,17 @@ static func _painted_cartoon_profile(family: String, texture_path: String, desig
 	result["master_art_direction"] = APPROVED_PAINTED_CARTOON_MASTER_ID
 	result["painted_cartoon_set"] = PLAYER_ROOM_PAINTED_CARTOON_SET_ID
 	result["rendering"] = "vivid_hand_painted_rgba_linear_mipmaps_no_checkerboard_no_halo_v1"
+	return result
+
+
+static func _workshop_full_bleed_profile() -> Dictionary:
+	var result := _profile("environment_plate", "res://assets/ui/workshop/bazal_workshop_full_bleed_v1.png", Vector2(432,960), Vector2(0.5,0.5), 38)
+	result["style_id"] = APPROVED_PAINTED_CARTOON_STYLE_ID
+	result["master_art_direction"] = APPROVED_PAINTED_CARTOON_MASTER_ID
+	result["source_pixel_policy"] = "approved_20261102_expanded_workshop_png_bytes_unchanged_v1"
+	result["crop_mode"] = "centered_uniform_cover"
+	result["texture_filter"] = "inherited_canvas_filter_matches_approved_preview_v1"
+	result["mipmaps"] = false
 	return result
 
 

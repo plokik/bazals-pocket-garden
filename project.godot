@@ -8,11 +8,19 @@
 
 config_version=5
 
+[autoload]
+
+LocaleBootstrap="*res://scripts/localization/locale_bootstrap.gd"
+
+[internationalization]
+
+locale/fallback="cs"
+
 [application]
 
 config/name="Bazal’s Pocket Garden"
 config/description="A playful, science-grounded plant growing simulator."
-config/version="0.71.0-rc61"
+config/version="0.72.0-rc62"
 run/main_scene="res://startup.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")

@@ -64,6 +64,20 @@ Write-Output "GODOT_TEST_DIAGNOSTICS=$($testDiagnostics.Status) EXPECTED_FIXTURE
 if ($process.ExitCode -eq 0 -and
     $output -match 'MVP_TESTS_PASSED=\d+' -and
     $output -notmatch 'SCRIPT ERROR|Parse Error|MVP TESTY SELHALY') {
+    $localeLogPath = Join-Path $logDirectory 'localization-tests.log'
+    try {
+        $env:APPDATA = $isolatedAppData
+        $localeProcess = Start-Process -FilePath $GodotPath -WorkingDirectory $projectRoot `
+            -ArgumentList @('--headless', '--path', '.', '--script', 'res://tests/test_localization.gd', '--log-file', '.godot/localization-tests.log') `
+            -PassThru -Wait -WindowStyle Hidden
+    } finally {
+        $env:APPDATA = $previousAppData
+    }
+    $localeOutput = Get-Content -LiteralPath $localeLogPath -Raw -Encoding UTF8
+    Write-Output $localeOutput
+    if ($localeProcess.ExitCode -ne 0 -or $localeOutput -notmatch 'LOCALIZATION_TESTS_PASSED=\d+' -or $localeOutput -match 'SCRIPT ERROR|Parse Error|ERROR:') {
+        throw "English/Czech localization regression failed. Native exit code: $($localeProcess.ExitCode)"
+    }
     exit 0
 }
 throw "Godot regression failed. Native exit code: $($process.ExitCode)"

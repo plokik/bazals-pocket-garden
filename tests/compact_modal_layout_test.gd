@@ -6,9 +6,10 @@ const BackupView := preload("res://scripts/ui/local_backup_modal_view.gd")
 
 static func run(suite: SceneTree) -> void:
 	for case: Dictionary in [
-		{"size": Vector2i(360, 800), "insets": Vector2.ZERO},
-		{"size": Vector2i(432, 960), "insets": Vector2.ZERO},
-		{"size": Vector2i(360, 800), "insets": Vector2(24, 32)},
+		{"size": Vector2i(360, 800), "insets": Vector2.ZERO, "settings_scroll": true},
+		{"size": Vector2i(432, 960), "insets": Vector2.ZERO, "settings_scroll": true},
+		{"size": Vector2i(360, 800), "insets": Vector2(24, 32), "settings_scroll": true},
+		{"size": Vector2i(432, 1200), "insets": Vector2.ZERO, "settings_scroll": false},
 	]:
 		await _test_settings(suite, case)
 		await _test_backup(suite, case)
@@ -65,7 +66,8 @@ static func _test_settings(suite: SceneTree, case: Dictionary) -> void:
 	await _settle(suite)
 	var close := _find_button(view.root, "HOTOVO")
 	var bounds: Rect2 = state.bounds
-	var compact: bool = case.size.y - case.insets.x - case.insets.y < 900
+	# The license launcher adds one full touch row; 960 now needs scrolling too.
+	var compact: bool = case.settings_scroll
 	suite._check(bounds.encloses(view._card.get_global_rect()) and bounds.encloses(close.get_global_rect()), "Kompaktní nastavení: karta a celé HOTOVO se vejdou do bezpečné plochy %s/%s" % [case.size, case.insets])
 	suite._check(close.size.y == 68 and view.settings_music_button.size.y == 64 and view.settings_music_slider.size.y == 46, "Kompaktní nastavení: zachovává původní výšku dotykových cílů")
 	suite._check(view.root.get_meta("blocks_game_input", false) and view.root.mouse_filter == Control.MOUSE_FILTER_STOP, "Kompaktní nastavení: dialog dál blokuje dotyky do hry")
@@ -75,7 +77,7 @@ static func _test_settings(suite: SceneTree, case: Dictionary) -> void:
 	else:
 		suite._check(close.get_parent() == view._column and is_equal_approx(view._card.anchor_top, 0.145) and is_equal_approx(view._card.anchor_bottom, 0.835), "Široké nastavení: zachovává původní sloupec a umístění karty")
 	suite._check(_find_button(view.root,"VZHLED POKOJE")==null,"Nastavení neobsahuje odstraněné tlačítko showroomu")
-	for title in ["ZÁLOHA POSTUPU"]:
+	for title in ["ZÁLOHA POSTUPU", "O HŘE A LICENCE"]:
 		var action := _find_button(view.root, title)
 		if compact:
 			view._content_scroll.ensure_control_visible(action)

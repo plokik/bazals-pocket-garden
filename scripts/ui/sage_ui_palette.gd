@@ -128,6 +128,8 @@ func _sync_label_by_id(instance_id: int) -> void:
 func _apply_control(node: Node) -> void:
 	if not is_instance_valid(node) or not (node is CanvasItem) or node.material != null:
 		return
+	if bool(node.get_meta("sage_palette_passthrough", false)):
+		return
 	# Decoration cards are built after opening their dialog. Resolve their
 	# explicit colour role here too, once their builder has finished.
 	if node is Button and str(node.get_meta("component", "")) in SECONDARY_ACTION_COMPONENTS:

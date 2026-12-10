@@ -100,8 +100,8 @@ func _draw() -> void:
 		var result_scale: float = success_effect.result_scale()
 		if rosemary:
 			draw_texture_rect_region(RosemaryAtlas,Rect2(pouch_center-Vector2(36,51)*result_scale,Vector2(72,102)*result_scale),BOTTLE,Color(1,1,1,result))
-			var text_width := FontBold.get_string_size(result_caption,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
-			draw_string(FontBold,pouch_center+Vector2(-text_width/2,72),result_caption,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color(0.16,0.29,0.16,result))
+			var text_width := FontBold.get_string_size(GameLocale.text(result_caption),HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
+			draw_string(FontBold,pouch_center+Vector2(-text_width/2,72),GameLocale.text(result_caption),HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color(0.16,0.29,0.16,result))
 		else:
 			draw_texture_rect_region(Atlas,Rect2(pouch_center-Vector2(43,41)*result_scale,Vector2(86,82)*result_scale),POUCH,Color(1,1,1,result))
-			draw_string(FontBold,pouch_center+Vector2(-14,64),"+2",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color(0.16,0.29,0.16,result))
+			draw_string(FontBold,pouch_center+Vector2(-14,64),GameLocale.text("+2"),HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color(0.16,0.29,0.16,result))

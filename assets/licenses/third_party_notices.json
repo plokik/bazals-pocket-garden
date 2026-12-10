@@ -1,0 +1,837 @@
+{
+  "schema_version": 1,
+  "prepared_on": "2026-10-28",
+  "scope": "Documented notices. This catalogue does not assert that every content-rights or publication requirement has been closed.",
+  "sections": [
+    {
+      "id": "godot-engine",
+      "category": "engine",
+      "title": "Godot Engine",
+      "body": "Godot Engine — MIT license.",
+      "text_path": "res://assets/licenses/GODOT-LICENSE.txt",
+      "source_url": "https://github.com/godotengine/godot/blob/5b4e0cb0fd279832bbdd69fed5354d4e5ad26f88/LICENSE.txt",
+      "provenance": "Exact source revision embedded in the audited Android Godot library; existing license bytes preserved.",
+      "status": "documented"
+    },
+    {
+      "id": "godot-third-party",
+      "category": "engine",
+      "title": "Godot — third-party notices",
+      "body": "Copyright and license notices from the corresponding Godot source revision. The source list also covers optional components.",
+      "text_path": "res://assets/licenses/GODOT-COPYRIGHT.txt",
+      "source_url": "https://github.com/godotengine/godot/blob/5b4e0cb0fd279832bbdd69fed5354d4e5ad26f88/COPYRIGHT.txt",
+      "provenance": "Matching upstream source revision; not a claim that every optional source component is compiled into this build.",
+      "status": "documented"
+    },
+    {
+      "id": "poppins-font",
+      "category": "fonts",
+      "title": "Poppins",
+      "body": "Poppins Regular, SemiBold and ExtraBold.",
+      "text_path": "res://assets/fonts/OFL-Poppins.txt",
+      "source_url": "https://github.com/itfoundry/Poppins",
+      "provenance": "Existing local Poppins copyright and SIL Open Font License 1.1 notice; font identities are recorded in the release inventory.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.activity-activity-1.8.1",
+      "category": "android",
+      "title": "androidx.activity:activity:1.8.1",
+      "body": "androidx.activity:activity:1.8.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/activity/activity/1.8.1/activity-1.8.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 c0ccbb0f6bd3f3a4fe338811dd8aee19b4919f4197613ee801bf33dd6dd702d7).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.annotation-annotation-experimental-1.4.1",
+      "category": "android",
+      "title": "androidx.annotation:annotation-experimental:1.4.1",
+      "body": "androidx.annotation:annotation-experimental:1.4.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.4.1/annotation-experimental-1.4.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 fe57b228417f4d7c677903dc61fb4a7cf993d603499de26d8d8113e477cc4f1b).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.annotation-annotation-jvm-1.8.1",
+      "category": "android",
+      "title": "androidx.annotation:annotation-jvm:1.8.1",
+      "body": "androidx.annotation:annotation-jvm:1.8.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-jvm/1.8.1/annotation-jvm-1.8.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 d49203733aa6fae046c3a3de4e796eed347595755486a64273989844759750b4).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.annotation-annotation-1.8.1",
+      "category": "android",
+      "title": "androidx.annotation:annotation:1.8.1",
+      "body": "androidx.annotation:annotation:1.8.1\nLicense: The Apache Software License, Version 2.0\nDependency metadata / version alignment component; no separate binary artifact.",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.8.1/annotation-1.8.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 b71225974ec087eb96c25ef6819f55b1c22f530e85ca446ba735fb66ed04ff5c).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.appcompat-appcompat-resources-1.4.1",
+      "category": "android",
+      "title": "androidx.appcompat:appcompat-resources:1.4.1",
+      "body": "androidx.appcompat:appcompat-resources:1.4.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat-resources/1.4.1/appcompat-resources-1.4.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 bfd6ad3af94ffc0f1a19bf72809fdb248e98f6d9f317f0ad3bebca01ad409b8b).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.arch.core-core-common-2.2.0",
+      "category": "android",
+      "title": "androidx.arch.core:core-common:2.2.0",
+      "body": "androidx.arch.core:core-common:2.2.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/arch/core/core-common/2.2.0/core-common-2.2.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 1e17d4af8d6425be2a69f8af4d654a87e0456259a9eef1542869bcb023547e28).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.arch.core-core-runtime-2.2.0",
+      "category": "android",
+      "title": "androidx.arch.core:core-runtime:2.2.0",
+      "body": "androidx.arch.core:core-runtime:2.2.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/arch/core/core-runtime/2.2.0/core-runtime-2.2.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 0f953706598140d9d8735cdd5aeb1fa35933f4e2f31c0bf3eb81a053a4c8c1a5).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.browser-browser-1.8.0",
+      "category": "android",
+      "title": "androidx.browser:browser:1.8.0",
+      "body": "androidx.browser:browser:1.8.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/browser/browser/1.8.0/browser-1.8.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 8c9d7d544a81be5f1e8ded2a4ff474c27e95d52d508f59d479291eaf7fe0337f).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.collection-collection-1.1.0",
+      "category": "android",
+      "title": "androidx.collection:collection:1.1.0",
+      "body": "androidx.collection:collection:1.1.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/collection/collection/1.1.0/collection-1.1.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 67e9066ca4acfdc6e3cc508293c31ba0398057ff118e4f70b1e1813c9a3456d1).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.concurrent-concurrent-futures-1.1.0",
+      "category": "android",
+      "title": "androidx.concurrent:concurrent-futures:1.1.0",
+      "body": "androidx.concurrent:concurrent-futures:1.1.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/concurrent/concurrent-futures/1.1.0/concurrent-futures-1.1.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 748a34eb5d13d19d187adecaea82667fded5f1b0b98a655e13ed2e4a8b3d8ae6).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.core-core-ktx-1.10.1",
+      "category": "android",
+      "title": "androidx.core:core-ktx:1.10.1",
+      "body": "androidx.core:core-ktx:1.10.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.10.1/core-ktx-1.10.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 cfe6e91c497b0160c704d0a69c41fa8aa2386bff621b963dbce99f366d17e71a).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.core-core-splashscreen-1.0.1",
+      "category": "android",
+      "title": "androidx.core:core-splashscreen:1.0.1",
+      "body": "androidx.core:core-splashscreen:1.0.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/core/core-splashscreen/1.0.1/core-splashscreen-1.0.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 91e5f474f9e569446ea35c5b1357ebef97b828b299eddaee4f9e1bbaca386629).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.core-core-1.10.1",
+      "category": "android",
+      "title": "androidx.core:core:1.10.1",
+      "body": "androidx.core:core:1.10.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/core/core/1.10.1/core-1.10.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 da26fa6b89c430698d36e6d04b5dcf2f9ace9a316bdb25a2c548004bb8f5999b).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.customview-customview-1.0.0",
+      "category": "android",
+      "title": "androidx.customview:customview:1.0.0",
+      "body": "androidx.customview:customview:1.0.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/customview/customview/1.0.0/customview-1.0.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 ce9e47b87184f5bd5e139e9becd5b26476d42d78c31bf2fdedc37acb41b9ad49).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.datastore-datastore-core-1.0.0",
+      "category": "android",
+      "title": "androidx.datastore:datastore-core:1.0.0",
+      "body": "androidx.datastore:datastore-core:1.0.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/datastore/datastore-core/1.0.0/datastore-core-1.0.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 80c6b6611f7f9b4378711f56476fd6c9433d2822d5c3acc6d93d08cd83339d23).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.datastore-datastore-1.0.0",
+      "category": "android",
+      "title": "androidx.datastore:datastore:1.0.0",
+      "body": "androidx.datastore:datastore:1.0.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/datastore/datastore/1.0.0/datastore-1.0.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 d3b4f20e7a5cdeceac8e966e9d8df54131d39a3fbbc642b03457f7e278b57e33).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.documentfile-documentfile-1.1.0",
+      "category": "android",
+      "title": "androidx.documentfile:documentfile:1.1.0",
+      "body": "androidx.documentfile:documentfile:1.1.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/ANDROIDX-DOCUMENTFILE-1.1.0-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/documentfile/documentfile/1.1.0/documentfile-1.1.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 f3d68f5cc51f74d5415eefa617b5e6539aa89a941525762940a812e78415e4a8). Original embedded license and copyright retained byte for byte.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.fragment-fragment-1.8.6",
+      "category": "android",
+      "title": "androidx.fragment:fragment:1.8.6",
+      "body": "androidx.fragment:fragment:1.8.6\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/fragment/fragment/1.8.6/fragment-1.8.6.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 91cb7f8f6aa81e03a06b91f6aa5252602f07e03feea1b6161801e8ce8fbc9e10).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.interpolator-interpolator-1.0.0",
+      "category": "android",
+      "title": "androidx.interpolator:interpolator:1.0.0",
+      "body": "androidx.interpolator:interpolator:1.0.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/interpolator/interpolator/1.0.0/interpolator-1.0.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 0ddc07cc39699f48ecd9ec894b5830c0f09e22e82959294edf37217224c88b7b).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.lifecycle-lifecycle-common-2.6.1",
+      "category": "android",
+      "title": "androidx.lifecycle:lifecycle-common:2.6.1",
+      "body": "androidx.lifecycle:lifecycle-common:2.6.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common/2.6.1/lifecycle-common-2.6.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 3e66830d59fae52e1030b4be724b1e577ac814d27335fdf81a71283dc0829f1a).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.lifecycle-lifecycle-livedata-core-2.6.1",
+      "category": "android",
+      "title": "androidx.lifecycle:lifecycle-livedata-core:2.6.1",
+      "body": "androidx.lifecycle:lifecycle-livedata-core:2.6.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core/2.6.1/lifecycle-livedata-core-2.6.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 e0f67e2b2e612f13bc0f3cea724daedefa5d4494051eb45f5bee6d88a6da8859).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.lifecycle-lifecycle-livedata-2.6.1",
+      "category": "android",
+      "title": "androidx.lifecycle:lifecycle-livedata:2.6.1",
+      "body": "androidx.lifecycle:lifecycle-livedata:2.6.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata/2.6.1/lifecycle-livedata-2.6.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 33c731db91a120ad6eae8f0da72f094017bc3862e3677dbf588af17896a924a9).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.lifecycle-lifecycle-runtime-2.6.1",
+      "category": "android",
+      "title": "androidx.lifecycle:lifecycle-runtime:2.6.1",
+      "body": "androidx.lifecycle:lifecycle-runtime:2.6.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime/2.6.1/lifecycle-runtime-2.6.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 41e71d003d437f169d4e8ada59cb1982f1b47b7d25c23010b8fc81d528a740d5).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.lifecycle-lifecycle-service-2.6.1",
+      "category": "android",
+      "title": "androidx.lifecycle:lifecycle-service:2.6.1",
+      "body": "androidx.lifecycle:lifecycle-service:2.6.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-service/2.6.1/lifecycle-service-2.6.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 3232fb251c84d678cc8a55e0ceb8109521f4e287045b987987f714e3f9d4d0e4).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.lifecycle-lifecycle-viewmodel-savedstate-2.6.1",
+      "category": "android",
+      "title": "androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.1",
+      "body": "androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.6.1/lifecycle-viewmodel-savedstate-2.6.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 aa34cb8586384b8e314cfd65b1813197f32f7ba71d2529a11c071eaf02741e5b).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.lifecycle-lifecycle-viewmodel-2.6.1",
+      "category": "android",
+      "title": "androidx.lifecycle:lifecycle-viewmodel:2.6.1",
+      "body": "androidx.lifecycle:lifecycle-viewmodel:2.6.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-viewmodel/2.6.1/lifecycle-viewmodel-2.6.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 dc2e8e65db53d21659a27ed93b966dee336c1c2e8e872861677389a99b8b9134).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.loader-loader-1.0.0",
+      "category": "android",
+      "title": "androidx.loader:loader:1.0.0",
+      "body": "androidx.loader:loader:1.0.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/loader/loader/1.0.0/loader-1.0.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 c978d550808b47434aa49a63164110a50b55b0bcc6160a93a2e37d5110df8c5e).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.privacysandbox.ads-ads-adservices-java-1.0.0-beta05",
+      "category": "android",
+      "title": "androidx.privacysandbox.ads:ads-adservices-java:1.0.0-beta05",
+      "body": "androidx.privacysandbox.ads:ads-adservices-java:1.0.0-beta05\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/privacysandbox/ads/ads-adservices-java/1.0.0-beta05/ads-adservices-java-1.0.0-beta05.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 bcaf717fd6f0847b6e2535d8c54520b737ea684d8be366391ee8898fd6211604).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.privacysandbox.ads-ads-adservices-1.0.0-beta05",
+      "category": "android",
+      "title": "androidx.privacysandbox.ads:ads-adservices:1.0.0-beta05",
+      "body": "androidx.privacysandbox.ads:ads-adservices:1.0.0-beta05\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/privacysandbox/ads/ads-adservices/1.0.0-beta05/ads-adservices-1.0.0-beta05.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 a4b5ac66ca7e79798b5a8750bf4c2cb75c38f4e539eb56164fc9b9c313dbdf9e).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.profileinstaller-profileinstaller-1.3.1",
+      "category": "android",
+      "title": "androidx.profileinstaller:profileinstaller:1.3.1",
+      "body": "androidx.profileinstaller:profileinstaller:1.3.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/profileinstaller/profileinstaller/1.3.1/profileinstaller-1.3.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 08263eb70a814a7cb26d11d3a83825f84c29f3e4b59f9134724e0e02e2bbd768).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.room-room-common-2.2.5",
+      "category": "android",
+      "title": "androidx.room:room-common:2.2.5",
+      "body": "androidx.room:room-common:2.2.5\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/room/room-common/2.2.5/room-common-2.2.5.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 fbb37fcf02b35ba7a909fffb52ce4ccb36874f03c1f927f6338b68ef9f1d6b7a).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.room-room-runtime-2.2.5",
+      "category": "android",
+      "title": "androidx.room:room-runtime:2.2.5",
+      "body": "androidx.room:room-runtime:2.2.5\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/room/room-runtime/2.2.5/room-runtime-2.2.5.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 5d7e35be6728b331c82eed418fee9133d2481ba2c5a12500c182b27545bc4bbb).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.savedstate-savedstate-1.2.1",
+      "category": "android",
+      "title": "androidx.savedstate:savedstate:1.2.1",
+      "body": "androidx.savedstate:savedstate:1.2.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate/1.2.1/savedstate-1.2.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 0d33bc285df1e12f22780f1624a6f0b38ea2a6181b0955ec6641caf620c50cbf).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.sqlite-sqlite-framework-2.1.0",
+      "category": "android",
+      "title": "androidx.sqlite:sqlite-framework:2.1.0",
+      "body": "androidx.sqlite:sqlite-framework:2.1.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/sqlite/sqlite-framework/2.1.0/sqlite-framework-2.1.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 ecd1fa9421e442cec59b4e642a51f8398e8d16bb5fcc92ac6fbb085ecc73685c).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.sqlite-sqlite-2.1.0",
+      "category": "android",
+      "title": "androidx.sqlite:sqlite:2.1.0",
+      "body": "androidx.sqlite:sqlite:2.1.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/sqlite/sqlite/2.1.0/sqlite-2.1.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 a9fe19b196fb25df41719ea6f1bc53f380eaed4bd5e651ec6fd75bcbeeb2a9ee).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.startup-startup-runtime-1.1.1",
+      "category": "android",
+      "title": "androidx.startup:startup-runtime:1.1.1",
+      "body": "androidx.startup:startup-runtime:1.1.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/startup/startup-runtime/1.1.1/startup-runtime-1.1.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 f4114b5c6859bb1bc3caf281cb6d6f25998fa7f7292c64ceaea74a93210e746b).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.tracing-tracing-1.0.0",
+      "category": "android",
+      "title": "androidx.tracing:tracing:1.0.0",
+      "body": "androidx.tracing:tracing:1.0.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/tracing/tracing/1.0.0/tracing-1.0.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 cd0299a90d4720d78f1cfb5ff7505f4dbc1a70d05fe23fd9f4d4b77ea59ca05e).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.vectordrawable-vectordrawable-animated-1.1.0",
+      "category": "android",
+      "title": "androidx.vectordrawable:vectordrawable-animated:1.1.0",
+      "body": "androidx.vectordrawable:vectordrawable-animated:1.1.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/vectordrawable/vectordrawable-animated/1.1.0/vectordrawable-animated-1.1.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 276a20116b705fb75b9003ee9496c56f6fd3b32375fb232472811eba60a040bd).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.vectordrawable-vectordrawable-1.1.0",
+      "category": "android",
+      "title": "androidx.vectordrawable:vectordrawable:1.1.0",
+      "body": "androidx.vectordrawable:vectordrawable:1.1.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/vectordrawable/vectordrawable/1.1.0/vectordrawable-1.1.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 5b0e2d5b2179e54804785cbc21ce5f473b5e1ddd55a57da482e94dcd39492bb2).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.versionedparcelable-versionedparcelable-1.1.1",
+      "category": "android",
+      "title": "androidx.versionedparcelable:versionedparcelable:1.1.1",
+      "body": "androidx.versionedparcelable:versionedparcelable:1.1.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/versionedparcelable/versionedparcelable/1.1.1/versionedparcelable-1.1.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 5f51e65873ca612de3838fa90d2ee95b8d040efd31b9c390a19bf94d615cdb2f).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.viewpager-viewpager-1.0.0",
+      "category": "android",
+      "title": "androidx.viewpager:viewpager:1.0.0",
+      "body": "androidx.viewpager:viewpager:1.0.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/viewpager/viewpager/1.0.0/viewpager-1.0.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 1f72f836339d03c6eb013f65075e76ca87075a577578eb4f95f74a3a5d253128).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.webkit-webkit-1.12.1",
+      "category": "android",
+      "title": "androidx.webkit:webkit:1.12.1",
+      "body": "androidx.webkit:webkit:1.12.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/ANDROIDX-WEBKIT-1.12.1-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/webkit/webkit/1.12.1/webkit-1.12.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 cf34979662253d79943b565133a676c2455fc908ad32b93048421441bc5f4c2d). Original embedded license and copyright retained byte for byte.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-androidx.work-work-runtime-2.7.0",
+      "category": "android",
+      "title": "androidx.work:work-runtime:2.7.0",
+      "body": "androidx.work:work-runtime:2.7.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/androidx/work/work-runtime/2.7.0/work-runtime-2.7.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 1338fe21f45515236dd93fbfac14450d312aa3d2755f4c3e2f2807bf198d4ce3).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-ads-api-25.5.0",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-ads-api:25.5.0",
+      "body": "com.google.android.gms:play-services-ads-api:25.5.0\nLicense: Android Software Development Kit License",
+      "text_path": "res://assets/licenses/ANDROID-SDK-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-ads-api/25.5.0/play-services-ads-api-25.5.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 d30eaa88badccb08b167a3579ed436f9da57774801d46d10d7d8d39125c99a44).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-ads-identifier-18.0.0",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-ads-identifier:18.0.0",
+      "body": "com.google.android.gms:play-services-ads-identifier:18.0.0\nLicense: Android Software Development Kit License",
+      "text_path": "res://assets/licenses/ANDROID-SDK-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-ads-identifier/18.0.0/play-services-ads-identifier-18.0.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 4fb6f2cd8b2293a4ae8e5c7522ded08380ec8f4fca60fe458387f5aaf4d4846a).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-ads-25.5.0",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-ads:25.5.0",
+      "body": "com.google.android.gms:play-services-ads:25.5.0\nLicense: Android Software Development Kit License",
+      "text_path": "res://assets/licenses/ANDROID-SDK-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-ads/25.5.0/play-services-ads-25.5.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 aac663d7b9b8922467519f49be3a5195ef73e698a5595fa80781cf0c0df0ae18).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-appset-16.0.1",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-appset:16.0.1",
+      "body": "com.google.android.gms:play-services-appset:16.0.1\nLicense: Android Software Development Kit License",
+      "text_path": "res://assets/licenses/ANDROID-SDK-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-appset/16.0.1/play-services-appset-16.0.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 ffb08cb11e80f2ce3c0bea157bffc0d0a4f6e3e38b25a10daed30b292888169f).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-base-18.0.0",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-base:18.0.0",
+      "body": "com.google.android.gms:play-services-base:18.0.0\nLicense: Android Software Development Kit License",
+      "text_path": "res://assets/licenses/ANDROID-SDK-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-base/18.0.0/play-services-base-18.0.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 8f867845f5a48952d02732e85d8c6bae5c7590573962bc606249afc73aa8b653).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-basement-18.9.0",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-basement:18.9.0",
+      "body": "com.google.android.gms:play-services-basement:18.9.0\nLicense: Android Software Development Kit License",
+      "text_path": "res://assets/licenses/ANDROID-SDK-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-basement/18.9.0/play-services-basement-18.9.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 601ef047167c6c280b8b190942d9e94a0463e891acd9c6ccf532eb298a5efe5b).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-measurement-base-20.1.2",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-measurement-base:20.1.2",
+      "body": "com.google.android.gms:play-services-measurement-base:20.1.2\nLicense: Android Software Development Kit License",
+      "text_path": "res://assets/licenses/ANDROID-SDK-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-measurement-base/20.1.2/play-services-measurement-base-20.1.2.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 8b921f76b870a14b5a22deaf0ae5bb135e3bfc1142ca7060e0af00262488c279).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-measurement-sdk-api-20.1.2",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-measurement-sdk-api:20.1.2",
+      "body": "com.google.android.gms:play-services-measurement-sdk-api:20.1.2\nLicense: Android Software Development Kit License",
+      "text_path": "res://assets/licenses/ANDROID-SDK-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-measurement-sdk-api/20.1.2/play-services-measurement-sdk-api-20.1.2.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 409bc8a5e081ac6a822ea7ef9f5d1a746c6e755c9c75430a24848cfde54c1ac4).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-tasks-18.2.0",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-tasks:18.2.0",
+      "body": "com.google.android.gms:play-services-tasks:18.2.0\nLicense: Android Software Development Kit License",
+      "text_path": "res://assets/licenses/ANDROID-SDK-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-tasks/18.2.0/play-services-tasks-18.2.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 6b99c48a895d155e58abcee66cc22146db83abd5d84caf6c8f7a2aea9b1bcd21).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.play-hsdp-2.0.1",
+      "category": "android",
+      "title": "com.google.android.play:hsdp:2.0.1",
+      "body": "com.google.android.play:hsdp:2.0.1\nLicense: Android Software Development Kit License",
+      "text_path": "res://assets/licenses/ANDROID-SDK-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/play/hsdp/2.0.1/hsdp-2.0.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 73158570a39d7fd1e2852d3738d3eac84cb96200d526383f676daa7fc1d743f4).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.ump-user-messaging-platform-4.0.0",
+      "category": "android",
+      "title": "com.google.android.ump:user-messaging-platform:4.0.0",
+      "body": "com.google.android.ump:user-messaging-platform:4.0.0\nLicense: Android Software Development Kit License",
+      "text_path": "res://assets/licenses/ANDROID-SDK-LICENSE.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/ump/user-messaging-platform/4.0.0/user-messaging-platform-4.0.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 cfacd698724de2c514c654b24c09d921af0f199523c7328290ec0ccaf807baa2).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.code.findbugs-jsr305-3.0.2",
+      "category": "android",
+      "title": "com.google.code.findbugs:jsr305:3.0.2",
+      "body": "com.google.code.findbugs:jsr305:3.0.2\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 19889dbdf1b254b2601a5ee645b8147a974644882297684c798afe5d63d78dfe).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.errorprone-error_prone_annotations-2.11.0",
+      "category": "android",
+      "title": "com.google.errorprone:error_prone_annotations:2.11.0",
+      "body": "com.google.errorprone:error_prone_annotations:2.11.0\nLicense: Apache 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.11.0/error_prone_annotations-2.11.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 0261ca01f2d2e9ac2ae2ece75d42c56323b385fb294b6bc943f62ef4e92ddf08).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.guava-failureaccess-1.0.1",
+      "category": "android",
+      "title": "com.google.guava:failureaccess:1.0.1",
+      "body": "com.google.guava:failureaccess:1.0.1\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 e96042ce78fecba0da2be964522947c87b40a291b5fd3cd672a434924103c4b9). License inherited from com.google.guava:guava-parent:26.0-android.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.guava-guava-31.1-android",
+      "category": "android",
+      "title": "com.google.guava:guava:31.1-android",
+      "body": "com.google.guava:guava:31.1-android\nLicense: Apache License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/com/google/guava/guava/31.1-android/guava-31.1-android.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 66292995644e95537ee97a89e8990171d8f3c26acf984830a7791997073d451d). License inherited from com.google.guava:guava-parent:31.1-android.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.guava-listenablefuture-9999.0-empty-to-avoid-conflict-with-guava",
+      "category": "android",
+      "title": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+      "body": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava\nLicense: The Apache Software License, Version 2.0\nEmpty compatibility artifact used alongside Guava.",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 18d4b1db26153d4e55079ce1f76bb1fe05cdb862ef9954a88cbcc4ff38b8679b). License inherited from com.google.guava:guava-parent:26.0-android.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.j2objc-j2objc-annotations-1.3",
+      "category": "android",
+      "title": "com.google.j2objc:j2objc-annotations:1.3",
+      "body": "com.google.j2objc:j2objc-annotations:1.3\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/com/google/j2objc/j2objc-annotations/1.3/j2objc-annotations-1.3.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 5faca824ba115bee458730337dfdb2fcea46ba2fd774d4304edbf30fa6a3f055).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-org.checkerframework-checker-qual-3.12.0",
+      "category": "android",
+      "title": "org.checkerframework:checker-qual:3.12.0",
+      "body": "org.checkerframework:checker-qual:3.12.0\nLicense: The MIT License",
+      "text_path": "res://assets/licenses/CHECKER-QUAL-3.12.0-LICENSE.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/org/checkerframework/checker-qual/3.12.0/checker-qual-3.12.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 775b7ae36e62820b3b86dc1aa39af37c0ac4b85ff48f7fe485a922a2790f46b9). Original embedded license and copyright retained byte for byte.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-org.jetbrains.kotlin-kotlin-stdlib-2.1.21",
+      "category": "android",
+      "title": "org.jetbrains.kotlin:kotlin-stdlib:2.1.21",
+      "body": "org.jetbrains.kotlin:kotlin-stdlib:2.1.21\nLicense: The Apache License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.21/kotlin-stdlib-2.1.21.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 c5524086ca3e49a67986df8fdccd66037baf5f3c5a358b76f9dd609bee7bb638).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-org.jetbrains.kotlinx-kotlinx-coroutines-android-1.8.0",
+      "category": "android",
+      "title": "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.0",
+      "body": "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.8.0/kotlinx-coroutines-android-1.8.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 ba93fb4acbaf090ef15d52d899fcd05944c8ae2edac34dfc04560620699a8d8a).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-org.jetbrains.kotlinx-kotlinx-coroutines-bom-1.8.0",
+      "category": "android",
+      "title": "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.8.0",
+      "body": "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.8.0\nLicense: The Apache Software License, Version 2.0\nDependency metadata / version alignment component; no separate binary artifact.",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.8.0/kotlinx-coroutines-bom-1.8.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 1239e9dbe1397cd5971342956b2511bc3ace7b641842e4372a088dcfa8b9ad55).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-org.jetbrains.kotlinx-kotlinx-coroutines-core-jvm-1.8.0",
+      "category": "android",
+      "title": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.0",
+      "body": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 a5633abd53467ceb91622d81f2e982080877145e0b76e1b75788715434885d0b).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-org.jetbrains.kotlinx-kotlinx-coroutines-core-1.8.0",
+      "category": "android",
+      "title": "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0",
+      "body": "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0\nLicense: The Apache Software License, Version 2.0\nDependency metadata / version alignment component; no separate binary artifact.",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.8.0/kotlinx-coroutines-core-1.8.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 ca095a4bf88b474fadace8332c10970b79cb801bbf5df047a393afe10976f321).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-org.jetbrains-annotations-23.0.0",
+      "category": "android",
+      "title": "org.jetbrains:annotations:23.0.0",
+      "body": "org.jetbrains:annotations:23.0.0\nLicense: The Apache Software License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 c9490f655132328df2cfbcfdf743f53fc3916d6c1d10437175a6ca6e3a67771c).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-org.jspecify-jspecify-1.0.0",
+      "category": "android",
+      "title": "org.jspecify:jspecify:1.0.0",
+      "body": "org.jspecify:jspecify:1.0.0\nLicense: The Apache License, Version 2.0",
+      "text_path": "res://assets/licenses/APACHE-2.0.txt",
+      "source_url": "https://repo.maven.apache.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom",
+      "provenance": "License declaration verified against the exact-version POM (SHA-256 cdab929a3b95211f43d2090c5e2d0dfe8465960e378bc32b35841dab324433a6).",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-ads-api-25.5.0-bundled-notices",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-ads-api:25.5.0 — bundled notices",
+      "body": "Third-party copyright and license notices included in this library.\nComponents listed by the publisher: Animal Sniffer, Checker Framework Annotations, Dagger, Error Prone, Google Auto, Guava JDK5, Guava JDK7, HighwayHash, J2ObjC, JSR 250, JSR 305, JSR 330, JSpecify, Jakarta Inject, JsInterop Annotations, Kotlin, Kotlin coroutines, Protocol Buffers, Protocol Buffers for Java, SafeParcelable library, apksig, gsfclient, java_annotations, kotlinx_atomicfu, kotlinx_serialization.",
+      "text_path": "res://assets/licenses/MAVEN-NOTICES-com.google.android.gms-play-services-ads-api-25.5.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-ads-api/25.5.0/play-services-ads-api-25.5.0.aar",
+      "provenance": "Complete original third_party_licenses.txt from the exact resolved AAR (SHA-256 cf6d18d864c00a0a8af7003ccaa4813fc1a9718f6b6c683aa68512316fc3fae2). Original publisher index retained in audit evidence; no inference that every listed component is a separate Maven dependency.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-ads-identifier-18.0.0-bundled-notices",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-ads-identifier:18.0.0 — bundled notices",
+      "body": "Third-party copyright and license notices included in this library.\nComponents listed by the publisher: AndroidX lifecycle common library, AndroidX lifecycle livedatacore library, AndroidX lifecycle runtime library, Animal Sniffer, Checker Framework Annotations, Checker Framework Utilities, Error Prone, Guava JDK5, Guava JDK7, J2ObjC, JSR 305, JSpecify, JsInterop Annotations, SafeParcelable library, apksig.",
+      "text_path": "res://assets/licenses/MAVEN-NOTICES-com.google.android.gms-play-services-ads-identifier-18.0.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-ads-identifier/18.0.0/play-services-ads-identifier-18.0.0.aar",
+      "provenance": "Complete original third_party_licenses.txt from the exact resolved AAR (SHA-256 730c9b67e4f85dbb3849f4f3e42a5047cee1f59c2326469d01d96d0fbd21181a). Original publisher index retained in audit evidence; no inference that every listed component is a separate Maven dependency.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-ads-25.5.0-bundled-notices",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-ads:25.5.0 — bundled notices",
+      "body": "Third-party copyright and license notices included in this library.\nComponents listed by the publisher: Animal Sniffer, Checker Framework Annotations, Conscrypt, Dagger, Error Prone, ExoPlayer, Google Auto, Gson, Guava JDK5, Guava JDK7, HighwayHash, J2ObjC, JSR 250, JSR 305, JSR 330, JSpecify, Jakarta Inject, JsInterop Annotations, Kotlin, Kotlin coroutines, Protocol Buffers, Protocol Buffers for Java, SafeParcelable library, Tink, Volley, android_build, apksig, checker_framework_util, customtabsclient, gsfclient, java_annotations, kotlin, kotlinx_atomicfu, kotlinx_serialization, mp4parser, p2putils.",
+      "text_path": "res://assets/licenses/MAVEN-NOTICES-com.google.android.gms-play-services-ads-25.5.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-ads/25.5.0/play-services-ads-25.5.0.aar",
+      "provenance": "Complete original third_party_licenses.txt from the exact resolved AAR (SHA-256 9c27b4a694954e13b4f60c071f894e579340452e250056fa43a1768ca93ddb29). Original publisher index retained in audit evidence; no inference that every listed component is a separate Maven dependency.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-appset-16.0.1-bundled-notices",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-appset:16.0.1 — bundled notices",
+      "body": "Third-party copyright and license notices included in this library.\nComponents listed by the publisher: AndroidX annotation experimental library, AndroidX architecture core common library, AndroidX architecture core runtime library, AndroidX lifecycle common library, AndroidX lifecycle livedatacore library, AndroidX lifecycle runtime library, AndroidX tracing library, Animal Sniffer, Checker Framework Annotations, Error Prone, Guava JDK5, Guava JDK7, J2ObjC, JSR 305, JSpecify, JsInterop Annotations, Kotlin, SafeParcelable library, apksig.",
+      "text_path": "res://assets/licenses/MAVEN-NOTICES-com.google.android.gms-play-services-appset-16.0.1.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-appset/16.0.1/play-services-appset-16.0.1.aar",
+      "provenance": "Complete original third_party_licenses.txt from the exact resolved AAR (SHA-256 e04ecd4f75cf45ca2c37bb53fb20945a9c5a322c15e16c2419706d672fb0100e). Original publisher index retained in audit evidence; no inference that every listed component is a separate Maven dependency.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-base-18.0.0-bundled-notices",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-base:18.0.0 — bundled notices",
+      "body": "Third-party copyright and license notices included in this library.\nComponents listed by the publisher: AndroidX lifecycle common library, AndroidX lifecycle livedatacore library, AndroidX lifecycle runtime library, Animal Sniffer, Checker Framework Annotations, Error Prone, Guava JDK5, Guava JDK7, J2ObjC, JSR 305, JSpecify, JsInterop Annotations, Kotlin, SafeParcelable library, apksig.",
+      "text_path": "res://assets/licenses/MAVEN-NOTICES-com.google.android.gms-play-services-base-18.0.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-base/18.0.0/play-services-base-18.0.0.aar",
+      "provenance": "Complete original third_party_licenses.txt from the exact resolved AAR (SHA-256 3f30895041fcea46dc5ac151a37c0de8a3a169b520007a53d097819df385df60). Original publisher index retained in audit evidence; no inference that every listed component is a separate Maven dependency.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-basement-18.9.0-bundled-notices",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-basement:18.9.0 — bundled notices",
+      "body": "Third-party copyright and license notices included in this library.\nComponents listed by the publisher: Animal Sniffer, Checker Framework Annotations, Error Prone, Guava JDK5, Guava JDK7, J2ObjC, JSR 305, JSpecify, JsInterop Annotations, Kotlin, Kotlin coroutines, SafeParcelable library, apksig, gsfclient, java_annotations, kotlinx_atomicfu, kotlinx_serialization.",
+      "text_path": "res://assets/licenses/MAVEN-NOTICES-com.google.android.gms-play-services-basement-18.9.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-basement/18.9.0/play-services-basement-18.9.0.aar",
+      "provenance": "Complete original third_party_licenses.txt from the exact resolved AAR (SHA-256 c6ed7236b1b3ce0296b508a5c0a09108fd52d83559d35cad2639505cd04ab255). Original publisher index retained in audit evidence; no inference that every listed component is a separate Maven dependency.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-measurement-base-20.1.2-bundled-notices",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-measurement-base:20.1.2 — bundled notices",
+      "body": "Third-party copyright and license notices included in this library.\nComponents listed by the publisher: AndroidX annotation experimental library, AndroidX architecture core common library, AndroidX architecture core runtime library, AndroidX lifecycle common library, AndroidX lifecycle livedatacore library, AndroidX lifecycle runtime library, AndroidX tracing library, Animal Sniffer, Checker Framework Annotations, Error Prone, Guava JDK5, Guava JDK7, J2ObjC, JSR 305, JSpecify, JsInterop Annotations, Kotlin, SafeParcelable library, apksig.",
+      "text_path": "res://assets/licenses/MAVEN-NOTICES-com.google.android.gms-play-services-measurement-base-20.1.2.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-measurement-base/20.1.2/play-services-measurement-base-20.1.2.aar",
+      "provenance": "Complete original third_party_licenses.txt from the exact resolved AAR (SHA-256 ee947d7a0fe22c5a32ef6c9b6f7a107aea6ad0704475874ed6697308431c7bbe). Original publisher index retained in audit evidence; no inference that every listed component is a separate Maven dependency.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-measurement-sdk-api-20.1.2-bundled-notices",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-measurement-sdk-api:20.1.2 — bundled notices",
+      "body": "Third-party copyright and license notices included in this library.\nComponents listed by the publisher: AndroidX annotation experimental library, AndroidX architecture core common library, AndroidX architecture core runtime library, AndroidX lifecycle common library, AndroidX lifecycle livedatacore library, AndroidX lifecycle runtime library, AndroidX tracing library, Animal Sniffer, Checker Framework Annotations, Error Prone, Guava JDK5, Guava JDK7, J2ObjC, JSR 305, JSpecify, JsInterop Annotations, Kotlin, SafeParcelable library, apksig.",
+      "text_path": "res://assets/licenses/MAVEN-NOTICES-com.google.android.gms-play-services-measurement-sdk-api-20.1.2.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-measurement-sdk-api/20.1.2/play-services-measurement-sdk-api-20.1.2.aar",
+      "provenance": "Complete original third_party_licenses.txt from the exact resolved AAR (SHA-256 cd910d45be7ebe3b70c9a4c16c9bee65e8748115ed40123643984f35e91b5f38). Original publisher index retained in audit evidence; no inference that every listed component is a separate Maven dependency.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.gms-play-services-tasks-18.2.0-bundled-notices",
+      "category": "android",
+      "title": "com.google.android.gms:play-services-tasks:18.2.0 — bundled notices",
+      "body": "Third-party copyright and license notices included in this library.\nComponents listed by the publisher: Animal Sniffer, Checker Framework Annotations, Error Prone, Guava JDK5, Guava JDK7, J2ObjC, JSR 305, JSpecify, JsInterop Annotations, Kotlin, Kotlin coroutines, SafeParcelable library, apksig, gsfclient, java_annotations, kotlinx_atomicfu.",
+      "text_path": "res://assets/licenses/MAVEN-NOTICES-com.google.android.gms-play-services-tasks-18.2.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-tasks/18.2.0/play-services-tasks-18.2.0.aar",
+      "provenance": "Complete original third_party_licenses.txt from the exact resolved AAR (SHA-256 7f2aaa8f502068eaf54356ca92aec04271d6e7c416c52c45c0d23440fcbd1654). Original publisher index retained in audit evidence; no inference that every listed component is a separate Maven dependency.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.play-hsdp-2.0.1-bundled-notices",
+      "category": "android",
+      "title": "com.google.android.play:hsdp:2.0.1 — bundled notices",
+      "body": "Third-party copyright and license notices included in this library.\nComponents listed by the publisher: Android SDK Platforms, AndroidX activity library, AndroidX animated vectordrawable library, AndroidX annotation experimental library, AndroidX annotation library, AndroidX appcompat library, AndroidX appcompat resources library, AndroidX architecture core common library, AndroidX architecture core runtime library, AndroidX asynclayoutinflater library, AndroidX collection library, AndroidX compose runtime annotation library, AndroidX concurrent futures library, AndroidX coordinatorlayout library, AndroidX core ktx library, AndroidX core library, AndroidX core viewtree library, AndroidX cursoradapter library, AndroidX customview library, AndroidX documentfile library, AndroidX drawerlayout library, AndroidX emoji2 base library, AndroidX emoji2 views_helper library, AndroidX fragment library, AndroidX interpolator library, AndroidX legacy coreui library, AndroidX legacy coreutils library, AndroidX legacy v4 library, AndroidX lifecycle common library, AndroidX lifecycle livedatacore library, AndroidX lifecycle process library, AndroidX lifecycle runtime library, AndroidX lifecycle viewmodel library, AndroidX lifecycle viewmodel savedstate library, AndroidX loader library, AndroidX localbroadcastmanager library, AndroidX media base library, AndroidX navigationevent library, AndroidX print library, AndroidX savedstate library, AndroidX startup runtime library, AndroidX swiperefreshlayout library, AndroidX tracing library, AndroidX v7 library, AndroidX vectordrawable base library, AndroidX versionedparcelable library, AndroidX viewpager library, Animal Sniffer, Checker Framework Annotations, Dagger, Error Prone, Google Auto, Guava JDK5, Guava JDK7, J2ObjC, JSR 250, JSR 305, JSR 330, JSpecify, Jakarta Inject, JsInterop Annotations, Kotlin, Kotlin coroutines, Protocol Buffers for Java, SafeParcelable library, apksig, gsfclient, java_annotations, kotlinx_atomicfu, kotlinx_serialization.",
+      "text_path": "res://assets/licenses/MAVEN-NOTICES-com.google.android.play-hsdp-2.0.1.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/play/hsdp/2.0.1/hsdp-2.0.1.aar",
+      "provenance": "Complete original third_party_licenses.txt from the exact resolved AAR (SHA-256 5e57065e411d985f4e4eb0cd028c617c3a5d3bf836d20fc524ec23a0df39af75). Original publisher index retained in audit evidence; no inference that every listed component is a separate Maven dependency.",
+      "status": "documented"
+    },
+    {
+      "id": "maven-com.google.android.ump-user-messaging-platform-4.0.0-bundled-notices",
+      "category": "android",
+      "title": "com.google.android.ump:user-messaging-platform:4.0.0 — bundled notices",
+      "body": "Third-party copyright and license notices included in this library.\nComponents listed by the publisher: Android SDK Platforms, AndroidX activity library, AndroidX annotation experimental library, AndroidX annotation library, AndroidX architecture core common library, AndroidX architecture core runtime library, AndroidX asynclayoutinflater library, AndroidX collection library, AndroidX compose runtime annotation library, AndroidX concurrent futures library, AndroidX coordinatorlayout library, AndroidX core ktx library, AndroidX core library, AndroidX core viewtree library, AndroidX cursoradapter library, AndroidX customview library, AndroidX documentfile library, AndroidX drawerlayout library, AndroidX fragment library, AndroidX interpolator library, AndroidX legacy coreui library, AndroidX legacy coreutils library, AndroidX legacy v4 library, AndroidX lifecycle common library, AndroidX lifecycle livedatacore library, AndroidX lifecycle runtime library, AndroidX lifecycle viewmodel library, AndroidX lifecycle viewmodel savedstate library, AndroidX loader library, AndroidX localbroadcastmanager library, AndroidX media base library, AndroidX navigationevent library, AndroidX print library, AndroidX savedstate library, AndroidX swiperefreshlayout library, AndroidX tracing library, AndroidX versionedparcelable library, AndroidX viewpager library, Animal Sniffer, Checker Framework Annotations, Dagger, Error Prone, Guava JDK5, Guava JDK7, J2ObjC, JSR 250, JSR 305, JSR 330, JSpecify, Jakarta Inject, JsInterop Annotations, Kotlin, Kotlin coroutines, SafeParcelable library, apksig, gsfclient, java_annotations, kotlinx_atomicfu, kotlinx_serialization.",
+      "text_path": "res://assets/licenses/MAVEN-NOTICES-com.google.android.ump-user-messaging-platform-4.0.0.txt",
+      "source_url": "https://dl.google.com/dl/android/maven2/com/google/android/ump/user-messaging-platform/4.0.0/user-messaging-platform-4.0.0.aar",
+      "provenance": "Complete original third_party_licenses.txt from the exact resolved AAR (SHA-256 429889c7108caf88207d5d078e8fa7655a0ec6aca718399f27455bebe5978621). Original publisher index retained in audit evidence; no inference that every listed component is a separate Maven dependency.",
+      "status": "documented"
+    },
+    {
+      "id": "android-libcxx",
+      "category": "native",
+      "title": "Android C++ runtime — LLVM notices",
+      "body": "LLVM and C++ runtime copyright and license notices, including Apache 2.0 with LLVM exceptions and the legacy libc++ and libc++abi licenses.",
+      "text_path": "res://assets/licenses/NDK-R29-LLVM-NOTICE.txt",
+      "source_url": "https://dl.google.com/android/repository/android-ndk-r29-windows.zip",
+      "provenance": "Complete unmodified LLVM toolchain NOTICE from official NDK r29. Its ARM64 libc++ counterpart has the same GNU build ID and all 27 allocated / 28 retained ELF sections as the audited packaged runtime. The complete upstream notice also covers toolchain components beyond this runtime.",
+      "status": "documented"
+    }
+  ]
+}

@@ -43,6 +43,7 @@ const PARSLEY_ID := "petroselinum_crispum"
 const LEMON_BALM_ID := "melissa_officinalis"
 const SAGE_ID := "salvia_officinalis"
 const THYME_ID := "thymus_vulgaris"
+const BAY_LEAF_ID := "laurus_nobilis"
 const PACK_COMMON_NO_LEGENDARY := 57.894737
 const PACK_RARE_NO_LEGENDARY := 31.578947
 const PACK_EPIC_NO_LEGENDARY := 10.526316
@@ -352,6 +353,10 @@ func _run_all() -> void:
 	_test_phase28_plant_vitals_presenter()
 	_test_phase29_return_summary_presenter()
 	_test_phase30_save_recovery_presenter()
+	await preload("res://tests/save_recovery_confirmation_test.gd").run(self,_check)
+	preload("res://tests/tea_pour_boundaries_test.gd").run(_check)
+	await preload("res://tests/startup_scene_loader_test.gd").run(self,_check)
+	await preload("res://tests/about_licenses_test.gd").run(self, _check)
 	_test_phase31_plant_action_presenter()
 	_test_phase73_real_time_growth_presenter()
 	_test_phase33_garden_selection_presenter()
@@ -393,6 +398,7 @@ func _run_all() -> void:
 	_test_phase72_forecast_daily_challenges()
 	_test_phase101_wilted_rescue_daily_challenge()
 	_test_phase102_common_thyme()
+	preload("res://tests/bay_laurel_test.gd").run(self)
 	_test_phase103_home_locations()
 	_test_phase123_player_room_collection()
 	_test_phase124_player_room_living_details()
@@ -525,8 +531,10 @@ func _run_all() -> void:
 	await preload("res://tests/teahouse_integration_test.gd").run(self)
 	await preload("res://tests/teahouse_campaign_test.gd").run(self)
 	await preload("res://tests/fortune_wheel_test.gd").run(self)
+	await preload("res://tests/wheel_privacy_test.gd").run(self, _check)
 	await preload("res://tests/save_backup_protection_test.gd").run(self)
 	await preload("res://tests/greenhouse_entrance_test.gd").run(self)
+	await preload("res://tests/rack_locale_layout_test.gd").run(self, _check)
 	preload("res://tests/greenhouse_decorations_test.gd").run(self)
 	await preload("res://tests/greenhouse_decoration_ui_test.gd").run(self)
 	await preload("res://tests/audit_visual_geometry_test.gd").run(self)
@@ -556,7 +564,7 @@ func _load_plant_catalog() -> Dictionary:
 func _test_phase19_architecture_services() -> void:
 	var catalog_repository = preload("res://scripts/plant_catalog_repository.gd").new()
 	var catalog: Dictionary = catalog_repository.load_catalog()
-	_check(catalog.size() == 11 and catalog.has("oregano_vulgare") and catalog.has("lavandula_angustifolia") and catalog.has(CHIVES_ID) and catalog.has(MARJORAM_ID) and catalog.has(PARSLEY_ID) and catalog.has(LEMON_BALM_ID) and catalog.has(SAGE_ID) and catalog.has(THYME_ID) and str(catalog_repository.load_default_profile().get("id", "")) == "basil_genovese", "Fáze 102 repozitář načítá všech jedenáct rostlin včetně tymiánu mimo hlavní scénu")
+	_check(catalog.size() == 12 and catalog.has("oregano_vulgare") and catalog.has("lavandula_angustifolia") and catalog.has(CHIVES_ID) and catalog.has(MARJORAM_ID) and catalog.has(PARSLEY_ID) and catalog.has(LEMON_BALM_ID) and catalog.has(SAGE_ID) and catalog.has(THYME_ID) and str(catalog_repository.load_default_profile().get("id", "")) == "basil_genovese", "Fáze 102 repozitář načítá všech jedenáct rostlin včetně tymiánu mimo hlavní scénu")
 	var navigator = preload("res://scripts/ui/screen_navigation_controller.gd").new()
 	_check(navigator.resolve_swipe_target(Vector2(-100.0, 10.0), 1, 4) == 2 and navigator.resolve_swipe_target(Vector2(30.0, 0.0), 1, 4) == -1 and navigator.resolve_swipe_target(Vector2(100.0, 0.0), 0, 4) == 0, "Phase 19 navigační služba zachová vodorovný swipe, práh i hranice obrazovek")
 	var orders_panel = preload("res://scripts/ui/customer_orders_panel.gd").new()
@@ -751,7 +759,7 @@ func _test_phase25_herbarium_presenter() -> void:
 	var species_progress_before: Dictionary = session.species_progress.duplicate(true)
 	presenter.show_intro()
 	presenter.refresh(session)
-	_check(presenter.is_bound() and summary.text.begins_with("SBÍRKA  2/11 DRUHŮ   ·   18%") and status.text == "Každá bylinka má vlastní postup. Odměny se vyzvedávají po jedné.", "Fáze 102 herbářový presenter promítne jedenáct druhů, pravdivých 18 procent objevené sbírky a úvodní instrukci")
+	_check(presenter.is_bound() and summary.text.begins_with("SBÍRKA  2/12 DRUHŮ   ·   17%") and status.text == "Každá bylinka má vlastní postup. Odměny se vyzvedávají po jedné.", "Fáze 102 herbářový presenter promítne jedenáct druhů, pravdivých 18 procent objevené sbírky a úvodní instrukci")
 	_check((cards.basil_genovese.overview as Label).text == str(session.get_plant_profile("basil_genovese").get("knowledge_intro", "")) and "SKLIZNĚ 0" in (cards.basil_genovese.stats as Label).text and (cards.basil_genovese.claim as Button).disabled and [session.coins, session.xp, session.seeds, session.mint_seeds, session.rosemary_seeds, session.oregano_seeds] == economy_before and session.species_progress == species_progress_before, "Phase 25 herbářový presenter naplní karty včetně oregana bez změny herní relace")
 	session.species_progress["basil_genovese"] = {"discovered": true, "harvests": 1, "best_quality": 0.60, "orders_completed": 0, "total_dry_g": 4.8, "claimed_tier": 1}
 	presenter.refresh(session)
@@ -1794,7 +1802,7 @@ func _test_phase76_rarity_and_discovery() -> void:
 	var plant_catalog := _load_plant_catalog()
 	var session := GameSession.new(plant_catalog)
 	_check(session.get_species_rarity_id("basil_genovese") == "common" and session.get_species_rarity_id("rosemary_officinalis") == "rare" and str(session.get_species_rarity_definition("oregano_vulgare").get("id", "")) == "rare", "Fáze 76 herní relace normalizuje vzácnost profilů přes sdílený katalog bez druhého zdroje pravdy")
-	_check(session.get_collection_species_ids() == ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", "lavandula_angustifolia", CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID] and session.get_discovered_species_count() == 2 and session.is_species_discovered("basil_genovese") and session.is_species_discovered("mint_peppermint") and not session.is_species_discovered("lavandula_angustifolia") and not session.is_species_discovered(CHIVES_ID) and not session.is_species_discovered(MARJORAM_ID) and not session.is_species_discovered(PARSLEY_ID) and not session.is_species_discovered(LEMON_BALM_ID) and not session.is_species_discovered(SAGE_ID) and not session.is_species_discovered(THYME_ID), "Fáze 102 nová hra začíná pravdivou sbírkou 2/11 podle skutečně vlastněných semínek")
+	_check(session.get_collection_species_ids() == ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", "lavandula_angustifolia", CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID] and session.get_discovered_species_count() == 2 and session.is_species_discovered("basil_genovese") and session.is_species_discovered("mint_peppermint") and not session.is_species_discovered("lavandula_angustifolia") and not session.is_species_discovered(CHIVES_ID) and not session.is_species_discovered(MARJORAM_ID) and not session.is_species_discovered(PARSLEY_ID) and not session.is_species_discovered(LEMON_BALM_ID) and not session.is_species_discovered(SAGE_ID) and not session.is_species_discovered(THYME_ID), "Fáze 102 nová hra začíná pravdivou sbírkou 2/12 podle skutečně vlastněných semínek")
 
 	var presenter = preload("res://scripts/ui/herbarium_presenter.gd").new()
 	var summary := Label.new()
@@ -1815,19 +1823,19 @@ func _test_phase76_rarity_and_discovery() -> void:
 		controls.append_array([name, icon, rarity, rank, progress, overview, stats, goal, claim])
 	presenter.bind(summary, status, cards)
 	presenter.refresh(session)
-	_check(summary.text.begins_with("SBÍRKA  2/11 DRUHŮ") and (cards.lavandula_angustifolia.name as Label).text == "NEOBJEVENÁ BYLINKA" and (cards.lavandula_angustifolia.claim as Button).disabled and (cards.lavandula_angustifolia.claim as Button).text == "NEJDŘÍV OBJEVIT" and (cards[CHIVES_ID].name as Label).text == "NEOBJEVENÁ BYLINKA" and (cards[MARJORAM_ID].name as Label).text == "NEOBJEVENÁ BYLINKA" and (cards[PARSLEY_ID].name as Label).text == "NEOBJEVENÁ BYLINKA" and (cards[LEMON_BALM_ID].name as Label).text == "NEOBJEVENÁ BYLINKA" and (cards[SAGE_ID].name as Label).text == "NEOBJEVENÁ BYLINKA" and (cards[THYME_ID].name as Label).text == "NEOBJEVENÁ BYLINKA", "Fáze 102 herbář na nové hře nezaměňuje katalog za objevenou sbírku a bezpečně zamkne i tymián")
+	_check(summary.text.begins_with("SBÍRKA  2/12 DRUHŮ") and (cards.lavandula_angustifolia.name as Label).text == "NEOBJEVENÁ BYLINKA" and (cards.lavandula_angustifolia.claim as Button).disabled and (cards.lavandula_angustifolia.claim as Button).text == "NEJDŘÍV OBJEVIT" and (cards[CHIVES_ID].name as Label).text == "NEOBJEVENÁ BYLINKA" and (cards[MARJORAM_ID].name as Label).text == "NEOBJEVENÁ BYLINKA" and (cards[PARSLEY_ID].name as Label).text == "NEOBJEVENÁ BYLINKA" and (cards[LEMON_BALM_ID].name as Label).text == "NEOBJEVENÁ BYLINKA" and (cards[SAGE_ID].name as Label).text == "NEOBJEVENÁ BYLINKA" and (cards[THYME_ID].name as Label).text == "NEOBJEVENÁ BYLINKA", "Fáze 102 herbář na nové hře nezaměňuje katalog za objevenou sbírku a bezpečně zamkne i tymián")
 	session.coins = 100
 	var rosemary_stock_before := session.get_shop_stock(session.get_shop_seed_item_id("rosemary_officinalis"))
 	_check(rosemary_stock_before > 0 and session.buy_seed("rosemary_officinalis") and session.rosemary_seeds == 1 and session.is_species_discovered("rosemary_officinalis") and session.get_discovered_species_count() == 3, "Fáze 76 úspěšný nákup semínka u pana Kořínka objeví druh okamžitě a právě jednou")
 	presenter.refresh(session)
-	_check(summary.text.begins_with("SBÍRKA  3/11 DRUHŮ") and (cards.rosemary_officinalis.name as Label).text == "ROZMARÝN LÉKAŘSKÝ" and "SKLIZNĚ 0" in (cards.rosemary_officinalis.stats as Label).text, "Fáze 102 herbář po nákupu bez restartu odhalí rozmarýn a promítne sbírku 3/11")
+	_check(summary.text.begins_with("SBÍRKA  3/12 DRUHŮ") and (cards.rosemary_officinalis.name as Label).text == "ROZMARÝN LÉKAŘSKÝ" and "SKLIZNĚ 0" in (cards.rosemary_officinalis.stats as Label).text, "Fáze 102 herbář po nákupu bez restartu odhalí rozmarýn a promítne sbírku 3/12")
 	session.journey_completed = true
 	session.journey_step = GameSession.JourneyStep.COMPLETE
 	_check(session.plant_seed("rosemary_officinalis") and session.rosemary_seeds == 0 and session.is_species_discovered("rosemary_officinalis"), "Fáze 76 objevení druhu nezmizí ani po spotřebování posledního koupeného semínka")
 	var saved := session.to_dict()
 	var restored := GameSession.new(plant_catalog)
 	restored.from_dict(saved)
-	_check(int(saved.get("schema", 0)) == GameSession.SAVE_SCHEMA and restored.get_collection_species_ids().size() == 11 and restored.get_discovered_species_count() == 3 and restored.is_species_discovered("rosemary_officinalis") and not restored.is_species_discovered("lavandula_angustifolia") and not restored.is_species_discovered(CHIVES_ID) and not restored.is_species_discovered(MARJORAM_ID) and not restored.is_species_discovered(PARSLEY_ID) and not restored.is_species_discovered(LEMON_BALM_ID) and not restored.is_species_discovered(SAGE_ID) and not restored.is_species_discovered(THYME_ID), "Aktuální save zachová přesně objevené druhy v jedenáctipoložkovém katalogu")
+	_check(int(saved.get("schema", 0)) == GameSession.SAVE_SCHEMA and restored.get_collection_species_ids().size() == 12 and restored.get_discovered_species_count() == 3 and restored.is_species_discovered("rosemary_officinalis") and not restored.is_species_discovered("lavandula_angustifolia") and not restored.is_species_discovered(CHIVES_ID) and not restored.is_species_discovered(MARJORAM_ID) and not restored.is_species_discovered(PARSLEY_ID) and not restored.is_species_discovered(LEMON_BALM_ID) and not restored.is_species_discovered(SAGE_ID) and not restored.is_species_discovered(THYME_ID), "Aktuální save zachová přesně objevené druhy v jedenáctipoložkovém katalogu")
 	for control in controls:
 		control.free()
 
@@ -1867,6 +1875,7 @@ func _test_phase77_generic_seed_inventory() -> void:
 		"melissa_officinalis": 0,
 		"salvia_officinalis": 0,
 		"thymus_vulgaris": 0,
+		"laurus_nobilis": 0,
 	}, "Fáze 123 zachová jedenáctidruhový katalogový inventář semen a aktuální save navazuje schema 39")
 	_check(session.get_total_seed_count() == 2 and int((catalog.basil_genovese as Dictionary).get("starter_seed_count", -1)) == 1 and int((catalog.mint_peppermint as Dictionary).get("starter_seed_count", -1)) == 1 and int((catalog.oregano_vulgare as Dictionary).get("starter_seed_count", -1)) == 0 and int((catalog.rosemary_officinalis as Dictionary).get("starter_seed_count", -1)) == 0 and int((catalog.get(LAVENDER_ID, {}) as Dictionary).get("starter_seed_count", -1)) == 0 and int((catalog.get(CHIVES_ID, {}) as Dictionary).get("starter_seed_count", -1)) == 0 and int((catalog.get(MARJORAM_ID, {}) as Dictionary).get("starter_seed_count", -1)) == 0 and int((catalog.get(PARSLEY_ID, {}) as Dictionary).get("starter_seed_count", -1)) == 0 and int((catalog.get(LEMON_BALM_ID, {}) as Dictionary).get("starter_seed_count", -1)) == 0 and int((catalog.get(SAGE_ID, {}) as Dictionary).get("starter_seed_count", -1)) == 0 and int((catalog.get(THYME_ID, {}) as Dictionary).get("starter_seed_count", -1)) == 0, "Startovní zásoby jsou datové a součet iteruje celý jedenáctidruhový katalog")
 	var current_save := session.to_dict()
@@ -1894,6 +1903,7 @@ func _test_phase77_generic_seed_inventory() -> void:
 		"melissa_officinalis": 0,
 		"salvia_officinalis": 0,
 		"thymus_vulgaris": 0,
+		"laurus_nobilis": 0,
 	}, "Migrace schema 20 převede čtyři historické čítače a novější druhy bezpečně inicializuje nulou")
 	var basil_only_catalog := {"basil_genovese": (catalog.get("basil_genovese", {}) as Dictionary).duplicate(true)}
 	var partial_legacy := GameSession.new(basil_only_catalog)
@@ -1993,7 +2003,7 @@ func _test_phase78_botanical_packs() -> void:
 	_check(GameSession.SAVE_SCHEMA >= 39 and GameSession.BOTANICAL_PACK_SCHEMA == 22 and GameSession.BOTANICAL_PACK_SEED_COUNT == 1 and GameSession.MAX_PENDING_BOTANICAL_PACKS == 32, "Aktuální schema 39 navazuje na botanické balíčky ze schema 22, jeden výsledek na balíček a pevně omezenou frontu")
 	_check(int(initial_state.get("count", -1)) == 0 and int(initial_state.get("capacity", -1)) == GameSession.MAX_PENDING_BOTANICAL_PACKS and (initial_state.get("pending", []) as Array).is_empty() and not bool(initial_state.get("queue_full", true)), "Nová hra začíná bez skrytě přidělených balíčků a veřejný stav pravdivě vrací prázdnou frontu")
 	_check(absf(float(initial_odds.get("common", -1.0)) - PACK_COMMON_NO_LEGENDARY) < 0.001 and absf(float(initial_odds.get("rare", -1.0)) - PACK_RARE_NO_LEGENDARY) < 0.001 and absf(float(initial_odds.get("epic", -1.0)) - PACK_EPIC_NO_LEGENDARY) < 0.001 and is_zero_approx(float(initial_odds.get("legendary", -1.0))) and is_zero_approx(float(initial_odds.get("special", -1.0))) and absf(odds_total - 100.0) < 0.001, "Bez Legendary profilu se aktivní váhy 55/30/10 normalizují na Common/Rare/Epic/Legendary/Special 57,894737/31,578947/10,526316/0/0 a dávají 100%")
-	_check(int(initial_state.get("pity", -1)) == 0 and int(initial_state.get("pity_threshold", -1)) == 4 and int(initial_state.get("duplicates_until_guaranteed_new", -1)) == 4 and not bool(initial_state.get("next_grant_guaranteed_new", true)) and int(initial_state.get("eligible_species_count", -1)) == 11 and int(initial_state.get("ungranted_new_species_count", -1)) == 9, "Veřejný stav ukazuje hranici čtyř duplicit i devět dosud neobjevených druhů bez odhalení zapečetěného výsledku")
+	_check(int(initial_state.get("pity", -1)) == 0 and int(initial_state.get("pity_threshold", -1)) == 4 and int(initial_state.get("duplicates_until_guaranteed_new", -1)) == 4 and not bool(initial_state.get("next_grant_guaranteed_new", true)) and int(initial_state.get("eligible_species_count", -1)) == 12 and int(initial_state.get("ungranted_new_species_count", -1)) == 10, "Veřejný stav ukazuje hranici čtyř duplicit i devět dosud neobjevených druhů bez odhalení zapečetěného výsledku")
 	var all_profiles_allow_pack := true
 	for raw_species_id in catalog:
 		var species_profile: Dictionary = catalog[raw_species_id]
@@ -2038,7 +2048,7 @@ func _test_phase78_botanical_packs() -> void:
 	var extended_session := GameSession.new(extended_catalog)
 	var extended_state := extended_session.get_botanical_pack_state()
 	var extended_odds: Dictionary = extended_state.get("odds", {})
-	_check(int(extended_state.get("eligible_species_count", -1)) == 13 and absf(float(extended_odds.get("common", -1.0)) - 55.0) < 0.001 and absf(float(extended_odds.get("rare", -1.0)) - 30.0) < 0.001 and absf(float(extended_odds.get("epic", -1.0)) - 10.0) < 0.001 and absf(float(extended_odds.get("legendary", -1.0)) - 5.0) < 0.001 and is_zero_approx(float(extended_odds.get("special", -1.0))), "Syntetický Legendary profil znovu aktivuje plný model 55/30/10/5/0 a vyloučí Special, skrytý i obchodní-only profil")
+	_check(int(extended_state.get("eligible_species_count", -1)) == 14 and absf(float(extended_odds.get("common", -1.0)) - 55.0) < 0.001 and absf(float(extended_odds.get("rare", -1.0)) - 30.0) < 0.001 and absf(float(extended_odds.get("epic", -1.0)) - 10.0) < 0.001 and absf(float(extended_odds.get("legendary", -1.0)) - 5.0) < 0.001 and is_zero_approx(float(extended_odds.get("special", -1.0))), "Syntetický Legendary profil znovu aktivuje plný model 55/30/10/5/0 a vyloučí Special, skrytý i obchodní-only profil")
 
 	var first_pack := session._grant_botanical_pack("test_grant", "sealed", false)
 	var sealed_pending := session.get_botanical_pack_state().get("pending", []) as Array
@@ -2052,7 +2062,7 @@ func _test_phase78_botanical_packs() -> void:
 	_check(next_original == next_restored and not next_original.is_empty(), "Další přidělení po round-trip pokračuje deterministicky a načtení nemůže změnit budoucí výsledek")
 
 	var reversed_catalog: Dictionary = {}
-	for species_id in [THYME_ID, SAGE_ID, LEMON_BALM_ID, PARSLEY_ID, MARJORAM_ID, CHIVES_ID, "lavandula_angustifolia", "oregano_vulgare", "rosemary_officinalis", "mint_peppermint", "basil_genovese"]:
+	for species_id in [BAY_LEAF_ID, THYME_ID, SAGE_ID, LEMON_BALM_ID, PARSLEY_ID, MARJORAM_ID, CHIVES_ID, "lavandula_angustifolia", "oregano_vulgare", "rosemary_officinalis", "mint_peppermint", "basil_genovese"]:
 		reversed_catalog[species_id] = (catalog.get(species_id, {}) as Dictionary).duplicate(true)
 	var deterministic_a := GameSession.new(catalog)
 	var deterministic_b := GameSession.new(reversed_catalog)
@@ -2093,7 +2103,7 @@ func _test_phase78_botanical_packs() -> void:
 
 	var pity_catalog := catalog.duplicate(true)
 	var pity_session := GameSession.new(pity_catalog)
-	for species_id in ["basil_genovese", "mint_peppermint", "rosemary_officinalis", "oregano_vulgare", CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID]:
+	for species_id in ["basil_genovese", "mint_peppermint", "rosemary_officinalis", "oregano_vulgare", CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID]:
 		pity_session._discover_species(species_id)
 	pity_session.botanical_pack_rng_state = 2
 	var four_duplicates := true
@@ -2256,6 +2266,7 @@ func _test_phase79_botanical_behaviors() -> void:
 		LEMON_BALM_ID: ["self_seeding"],
 		SAGE_ID: ["modest_feeding"],
 		THYME_ID: ["dry_soil_vigor"],
+		BAY_LEAF_ID: ["resilient_leaves"],
 	}
 	var expected_labels: Dictionary = {
 		"resilient_leaves": "RYCHLÁ OBNOVA",
@@ -2286,7 +2297,7 @@ func _test_phase79_botanical_behaviors() -> void:
 
 	var repository = preload("res://scripts/plant_catalog_repository.gd").new()
 	var catalog: Dictionary = repository.load_catalog()
-	var profile_ids_exact := catalog.size() == 11
+	var profile_ids_exact := catalog.size() == 12
 	for species_id in expected_behavior_ids:
 		profile_ids_exact = profile_ids_exact and (catalog.get(species_id, {}) as Dictionary).get("behavior_ids", []) == expected_behavior_ids[species_id]
 	_check(profile_ids_exact, "Jedenáct současných profilů deklaruje přesně jedno správné behavior_id včetně tymiánu")
@@ -2548,6 +2559,7 @@ func _test_phase80_scalable_catalog() -> void:
 		{"id": LEMON_BALM_ID, "path": "res://data/plants/melissa_officinalis.json", "catalog_order": 90},
 		{"id": SAGE_ID, "path": "res://data/plants/salvia_officinalis.json", "catalog_order": 100},
 		{"id": THYME_ID, "path": "res://data/plants/thymus_vulgaris.json", "catalog_order": 110},
+		{"id": BAY_LEAF_ID, "path": "res://data/plants/laurus_nobilis.json", "catalog_order": 120},
 	]
 	var normalized_manifest_entries: Array[Dictionary] = []
 	for raw_entry in manifest_entries:
@@ -2562,7 +2574,7 @@ func _test_phase80_scalable_catalog() -> void:
 	_check(int(manifest.get("version", 0)) == 1 and str(manifest.get("default_profile_id", "")) == "basil_genovese" and normalized_manifest_entries == expected_manifest_entries, "Fáze 102 verzovaný manifest drží přesných jedenáct produkčních profilů, jejich ID, cesty a stabilní pořadí")
 	var catalog: Dictionary = repository.load_catalog()
 	var manifest_catalog: Dictionary = repository.load_catalog_from_manifest(manifest)
-	_check(catalog.size() == 11 and catalog == manifest_catalog and str(repository.load_default_profile().get("id", "")) == "basil_genovese", "Fáze 102 běžné načtení i explicitní manifest používají jediný jedenáctiprofilový katalog a stejný výchozí profil")
+	_check(catalog.size() == 12 and catalog == manifest_catalog and str(repository.load_default_profile().get("id", "")) == "basil_genovese", "Fáze 102 běžné načtení i explicitní manifest používají jediný jedenáctiprofilový katalog a stejný výchozí profil")
 
 	var duplicate_id_manifest := manifest.duplicate(true)
 	var duplicate_id_entries: Array = duplicate_id_manifest.get("profiles", [])
@@ -2604,7 +2616,7 @@ func _test_phase80_scalable_catalog() -> void:
 		2: {"basil_genovese": 3, "mint_peppermint": 3, "rosemary_officinalis": 1, "oregano_vulgare": 1, "fertilizer": 3},
 		3: {"basil_genovese": 4, "mint_peppermint": 2, "rosemary_officinalis": 2, "oregano_vulgare": 2, "fertilizer": 4},
 	}
-	var exact_stock_preserved := stock_session.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, "lavandula_angustifolia", SAGE_ID, THYME_ID]
+	var exact_stock_preserved := stock_session.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, "lavandula_angustifolia", SAGE_ID, THYME_ID, BAY_LEAF_ID]
 	for raw_day in expected_stock_days:
 		var day := int(raw_day)
 		var expected_day: Dictionary = expected_stock_days[raw_day]
@@ -2652,13 +2664,13 @@ func _test_phase80_scalable_catalog() -> void:
 	synthetic_profile["short_name"] = "Epická bylina"
 	synthetic_profile["ui_name"] = "Epická bylina"
 	synthetic_profile["rarity"] = "epic"
-	synthetic_profile["catalog_order"] = 120
+	synthetic_profile["catalog_order"] = 130
 	synthetic_profile["starter_seed_count"] = 0
 	synthetic_profile["acquisition_sources"] = ["botanist", "botanical_pack"]
 	synthetic_profile["behavior_ids"] = []
 	synthetic_profile["seed_price"] = 27
 	synthetic_profile["shop_unlock_level"] = 2
-	synthetic_profile["botanist_shop_order"] = 120
+	synthetic_profile["botanist_shop_order"] = 130
 	synthetic_profile["shop_stock_base"] = 2
 	synthetic_profile["shop_stock_cycle"] = [0, 1]
 	var expanded_catalog := catalog.duplicate(true)
@@ -2673,12 +2685,12 @@ func _test_phase80_scalable_catalog() -> void:
 	var locked_buy_rejected := not expanded.is_botanist_seed_unlocked("phase80_epic") and not expanded.buy_seed("phase80_epic") and expanded.coins == locked_coins_before and expanded.get_shop_stock(epic_item) == locked_stock_before and expanded.get_seed_count("phase80_epic") == 0
 	expanded.xp = 100
 	var unlocked_buy_succeeded := expanded.is_botanist_seed_unlocked("phase80_epic") and expanded.buy_seed("phase80_epic") and expanded.coins == 73 and expanded.get_shop_stock(epic_item) == epic_stock_before - 1 and expanded.get_seed_count("phase80_epic") == 1 and expanded.is_species_discovered("phase80_epic")
-	_check(expanded.get_available_species() == ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", "lavandula_angustifolia", CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, "phase80_epic"] and expanded.get_collection_species_ids().size() == 12 and expanded.species_progress.size() == 12 and int(expanded_inventory.get("phase80_epic", -1)) == 0 and expanded.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, "lavandula_angustifolia", SAGE_ID, THYME_ID, "phase80_epic"] and expanded.get_shop_stock_capacity(epic_item, 0) == 2 and expanded.get_shop_stock_capacity(epic_item, 1) == 3, "Syntetický dvanáctý Epic profil bez nové grafiky automaticky vstoupí do inventáře, sbírky, mistrovství i deterministického obchodu")
+	_check(expanded.get_available_species() == ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", "lavandula_angustifolia", CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID, "phase80_epic"] and expanded.get_collection_species_ids().size() == 13 and expanded.species_progress.size() == 13 and int(expanded_inventory.get("phase80_epic", -1)) == 0 and expanded.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, "lavandula_angustifolia", SAGE_ID, THYME_ID, BAY_LEAF_ID, "phase80_epic"] and expanded.get_shop_stock_capacity(epic_item, 0) == 2 and expanded.get_shop_stock_capacity(epic_item, 1) == 3, "Syntetický dvanáctý Epic profil bez nové grafiky automaticky vstoupí do inventáře, sbírky, mistrovství i deterministického obchodu")
 	_check(locked_buy_rejected and unlocked_buy_succeeded, "Úrovňový zámek syntetického druhu je atomický a po odemčení společný nákup správně odečte cenu, sklad a objeví rostlinu")
 	var expanded_save := expanded.to_dict()
 	var expanded_restored := GameSession.new(expanded_catalog)
 	expanded_restored.from_dict(expanded_save)
-	_check(int(expanded_save.get("schema", 0)) == GameSession.SAVE_SCHEMA and expanded_restored.get_seed_count("phase80_epic") == 1 and expanded_restored.is_species_discovered("phase80_epic") and expanded_restored.get_available_species().size() == 12, "Syntetický dvanáctý datový druh používá aktuální schema 39 a jeho inventář i objevení přežijí round-trip")
+	_check(int(expanded_save.get("schema", 0)) == GameSession.SAVE_SCHEMA and expanded_restored.get_seed_count("phase80_epic") == 1 and expanded_restored.is_species_discovered("phase80_epic") and expanded_restored.get_available_species().size() == 13, "Syntetický dvanáctý datový druh používá aktuální schema 39 a jeho inventář i objevení přežijí round-trip")
 	var expanded_odds: Dictionary = expanded.get_botanical_pack_odds()
 	_check(absf(float(expanded_odds.get("common", 0.0)) - PACK_COMMON_NO_LEGENDARY) < 0.0001 and absf(float(expanded_odds.get("rare", 0.0)) - PACK_RARE_NO_LEGENDARY) < 0.0001 and absf(float(expanded_odds.get("epic", 0.0)) - PACK_EPIC_NO_LEGENDARY) < 0.0001 and is_zero_approx(float(expanded_odds.get("legendary", -1.0))), "Přidání způsobilého Epic profilu bez Legendary rarity zachová normalizované veřejné šance 57,894737/31,578947/10,526316/0")
 
@@ -2690,7 +2702,7 @@ func _test_phase80_scalable_catalog() -> void:
 	_check("species_stage_texture" in detail_texture_source and not "is_mint" in detail_texture_source and not "is_rosemary" in detail_texture_source and not "is_oregano" in detail_texture_source and "species_stage_texture" in room_texture_source and not "is_mint" in room_texture_source and not "is_rosemary" in room_texture_source and not "is_oregano" in room_texture_source, "Detail i stojan vybírají stavovou texturu přes společný katalog místo druhových podmínek")
 	var behavior_catalog = preload("res://scripts/plant_behavior_catalog.gd").new()
 	var progression_source := FileAccess.get_file_as_string("res://tools/progression_smoke.gd")
-	_check(behavior_catalog.get_order() == ["resilient_leaves", "refreshing_water", "aromatic_defense", "water_saving_needles", "fragrant_bloom", "clumping_vigor", "aroma_preservation", "shade_tolerance", "self_seeding", "modest_feeding", "dry_soil_vigor"] and manifest_entries.size() == 11 and "const CYCLES_PER_SPECIES := 12" in progression_source and "var cycle_count := CYCLES_PER_SPECIES * species_rotation.size()" in progression_source and "func _build_species_rotation" in progression_source and "session.get_available_species()" in progression_source, "Fáze 102 rozšíří botanická chování na jedenáct a dynamická brána nyní provede 132 cyklů současného obsahu")
+	_check(behavior_catalog.get_order() == ["resilient_leaves", "refreshing_water", "aromatic_defense", "water_saving_needles", "fragrant_bloom", "clumping_vigor", "aroma_preservation", "shade_tolerance", "self_seeding", "modest_feeding", "dry_soil_vigor"] and manifest_entries.size() == 12 and "const CYCLES_PER_SPECIES := 12" in progression_source and "var cycle_count := CYCLES_PER_SPECIES * species_rotation.size()" in progression_source and "func _build_species_rotation" in progression_source and "session.get_available_species()" in progression_source, "Fáze 102 rozšíří botanická chování na jedenáct a dynamická brána nyní provede 132 cyklů současného obsahu")
 
 
 func _test_phase81_epic_lavender() -> void:
@@ -2698,8 +2710,8 @@ func _test_phase81_epic_lavender() -> void:
 	var catalog: Dictionary = repository.load_catalog()
 	var lavender: Dictionary = (catalog.get(LAVENDER_ID, {}) as Dictionary).duplicate(true)
 	var session := GameSession.new(catalog)
-	var expected_catalog_order := ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID]
-	_check(catalog.size() == 11 and session.get_available_species() == expected_catalog_order and session.get_collection_species_ids() == expected_catalog_order and session.get_discovered_species_count() == 2 and not session.is_species_discovered(LAVENDER_ID) and not session.is_species_discovered(CHIVES_ID) and not session.is_species_discovered(MARJORAM_ID) and not session.is_species_discovered(PARSLEY_ID) and not session.is_species_discovered(LEMON_BALM_ID) and not session.is_species_discovered(SAGE_ID) and not session.is_species_discovered(THYME_ID), "Fáze 102 zachová pořadí předchozích druhů, přidá tymián v pořadí 110 a nová hra pravdivě začíná sbírkou 2/11")
+	var expected_catalog_order := ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID]
+	_check(catalog.size() == 12 and session.get_available_species() == expected_catalog_order and session.get_collection_species_ids() == expected_catalog_order and session.get_discovered_species_count() == 2 and not session.is_species_discovered(LAVENDER_ID) and not session.is_species_discovered(CHIVES_ID) and not session.is_species_discovered(MARJORAM_ID) and not session.is_species_discovered(PARSLEY_ID) and not session.is_species_discovered(LEMON_BALM_ID) and not session.is_species_discovered(SAGE_ID) and not session.is_species_discovered(THYME_ID), "Fáze 102 zachová pořadí předchozích druhů, přidá tymián v pořadí 110 a nová hra pravdivě začíná sbírkou 2/12")
 	_check(str(lavender.get("rarity", "")) == "epic" and int(lavender.get("catalog_order", 0)) == 50 and int(lavender.get("starter_seed_count", -1)) == 0 and lavender.get("acquisition_sources", []) == ["botanist", "mastery", "harvest_drop", "botanical_pack"] and lavender.get("behavior_ids", []) == ["fragrant_bloom"], "Levandule je datový Epic profil bez startovního semínka, s explicitními zdroji získání a jediným chováním fragrant_bloom")
 	var care_contract := is_equal_approx(float(lavender.get("growth_seconds", 0.0)), 64800.0) and is_equal_approx(float(lavender.get("freshness_grace_seconds", 0.0)), 14400.0) and is_equal_approx(float(lavender.get("drying_seconds", 0.0)), 14400.0)
 	care_contract = care_contract and int(lavender.get("care_issue_limit", 0)) == 2 and is_equal_approx(float(lavender.get("initial_moisture", 0.0)), 46.0) and is_equal_approx(float(lavender.get("initial_nutrients", 0.0)), 46.0)
@@ -2716,7 +2728,7 @@ func _test_phase81_epic_lavender() -> void:
 	var stock_every_fifth_day := true
 	for day in range(15):
 		stock_every_fifth_day = stock_every_fifth_day and session.get_shop_stock_capacity(lavender_item, day) == (1 if day % 5 == 0 else 0)
-	_check(session.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, LAVENDER_ID, SAGE_ID, THYME_ID] and session.get_botanist_seed_unlock_level(LAVENDER_ID) == 5 and stock_every_fifth_day, "Pan Kořínek zachová levanduli od úrovně 5 a právě jeden kus každý pátý den před šalvějí a tymiánem")
+	_check(session.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, LAVENDER_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID] and session.get_botanist_seed_unlock_level(LAVENDER_ID) == 5 and stock_every_fifth_day, "Pan Kořínek zachová levanduli od úrovně 5 a právě jeden kus každý pátý den před šalvějí a tymiánem")
 	var purchase := GameSession.new(catalog)
 	purchase.shop_stock_day = 2000000
 	purchase.shop_stock = purchase._build_shop_stock_for_day(purchase.shop_stock_day)
@@ -2742,6 +2754,7 @@ func _test_phase81_epic_lavender() -> void:
 	final_discovery._discover_species(LEMON_BALM_ID)
 	final_discovery._discover_species(SAGE_ID)
 	final_discovery._discover_species(THYME_ID)
+	final_discovery._discover_species(BAY_LEAF_ID)
 	final_discovery.botanical_pack_pity = 1
 	final_discovery.shop_stock_day = 2000000
 	final_discovery.shop_stock = final_discovery._build_shop_stock_for_day(final_discovery.shop_stock_day)
@@ -2751,12 +2764,12 @@ func _test_phase81_epic_lavender() -> void:
 	var canonical_save := final_discovery.to_dict()
 	var canonical_restored := GameSession.new(catalog)
 	canonical_restored.from_dict(canonical_save)
-	_check(pity_preserved_with_candidates and final_discovery_bought and final_discovery.get_discovered_species_count() == 11 and final_discovery.botanical_pack_pity == 0 and int(canonical_save.get("botanical_pack_pity", -1)) == 0 and canonical_restored.botanical_pack_pity == 0, "Pity zůstane při dalších neobjevených druzích, ale nákup poslední levandule jej kanonicky resetuje už před save/load round-tripem")
+	_check(pity_preserved_with_candidates and final_discovery_bought and final_discovery.get_discovered_species_count() == 12 and final_discovery.botanical_pack_pity == 0 and int(canonical_save.get("botanical_pack_pity", -1)) == 0 and canonical_restored.botanical_pack_pity == 0, "Pity zůstane při dalších neobjevených druzích, ale nákup poslední levandule jej kanonicky resetuje už před save/load round-tripem")
 
 	var pack_odds: Dictionary = session.get_botanical_pack_odds()
 	_check(absf(float(pack_odds.get("common", -1.0)) - PACK_COMMON_NO_LEGENDARY) < 0.001 and absf(float(pack_odds.get("rare", -1.0)) - PACK_RARE_NO_LEGENDARY) < 0.001 and absf(float(pack_odds.get("epic", -1.0)) - PACK_EPIC_NO_LEGENDARY) < 0.001 and is_zero_approx(float(pack_odds.get("legendary", -1.0))) and is_zero_approx(float(pack_odds.get("special", -1.0))), "Desetidruhový botanický balíček bez Legendary profilu zveřejní přesné normalizované šance 57,894737/31,578947/10,526316/0/0")
 	var pity := GameSession.new(catalog)
-	for species_id in ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID]:
+	for species_id in ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID]:
 		pity._discover_species(species_id)
 	pity.botanical_pack_rng_state = 2
 	var pity_duplicates_exact := true
@@ -2891,7 +2904,7 @@ func _test_phase81_epic_lavender() -> void:
 	lavender_assets_exact = lavender_assets_exact and lavender_herbarium != null and lavender_herbarium.resource_path == str(expected_lavender_paths.mature)
 	_check(lavender_assets_exact and presentation.species_stage_texture("phase81_unknown", "mature") == null and presentation.species_preview_texture("phase81_unknown") == null, "Všech šest levandulových stavů, náhled i herbář používají vlastní přesné assety a neznámý druh nikdy nespadne na bazalku")
 	var progression_source := FileAccess.get_file_as_string("res://tools/progression_smoke.gd")
-	_check("const CYCLES_PER_SPECIES := 12" in progression_source and "var cycle_count := CYCLES_PER_SPECIES * species_rotation.size()" in progression_source and "func _select_next_species" in progression_source and "func _can_prepare_species_cycle" in progression_source and not "species_rotation[cycle % species_rotation.size()]" in progression_source and session.get_available_species().size() * 12 == 132, "Dynamická progression brána odvodí z jedenácti profilů přesně 132 cyklů a odloží zamčený druh bez obejití obchodu")
+	_check("const CYCLES_PER_SPECIES := 12" in progression_source and "var cycle_count := CYCLES_PER_SPECIES * species_rotation.size()" in progression_source and "func _select_next_species" in progression_source and "func _can_prepare_species_cycle" in progression_source and not "species_rotation[cycle % species_rotation.size()]" in progression_source and session.get_available_species().size() * 12 == 144, "Dynamická progression brána odvodí z jedenácti profilů přesně 132 cyklů a odloží zamčený druh bez obejití obchodu")
 
 
 func _test_phase82_behavior_feedback() -> void:
@@ -3132,7 +3145,7 @@ func _test_phase83_chives() -> void:
 	var catalog: Dictionary = repository.load_catalog()
 	var chives: Dictionary = (catalog.get(CHIVES_ID, {}) as Dictionary).duplicate(true)
 	var session := GameSession.new(catalog)
-	_check(catalog.size() == 11 and session.get_available_species() == ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID] and session.get_collection_species_ids().size() == 11 and session.get_discovered_species_count() == 2, "Fáze 102 zachová pažitku jako šestý druh a přidá tymián jako jedenáctý bez změny výchozí sbírky 2/11")
+	_check(catalog.size() == 12 and session.get_available_species() == ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID] and session.get_collection_species_ids().size() == 12 and session.get_discovered_species_count() == 2, "Fáze 102 zachová pažitku jako šestý druh a přidá tymián jako jedenáctý bez změny výchozí sbírky 2/12")
 	_check(str(chives.get("id", "")) == CHIVES_ID and str(chives.get("display_name", "")) == "Pažitka pobřežní" and str(chives.get("short_name", "")) == "Pažitka" and str(chives.get("rarity", "")) == "common" and str(chives.get("accent_hex", "")).to_upper() == "#C052D2" and int(chives.get("catalog_order", 0)) == 60 and int(chives.get("starter_seed_count", -1)) == 0 and chives.get("acquisition_sources", []) == ["botanist", "mastery", "harvest_drop", "botanical_pack"] and chives.get("behavior_ids", []) == ["clumping_vigor"], "Pažitka má vlastní kanonické ID, Common vzácnost, odlišný růžově fialový akcent, pořadí 60, žádné startovní semínko a všechny schválené zdroje získání")
 	var care_contract := is_equal_approx(float(chives.get("growth_seconds", 0.0)), 31680.0) and is_equal_approx(float(chives.get("drying_seconds", 0.0)), 7200.0)
 	care_contract = care_contract and is_equal_approx(float(chives.get("freshness_grace_seconds", 0.0)), 7200.0) and is_equal_approx(float(chives.get("freshness_decay_seconds", 0.0)), 10800.0) and is_equal_approx(float(chives.get("minimum_freshness_factor", 0.0)), 0.65)
@@ -3217,7 +3230,7 @@ func _test_phase83_chives() -> void:
 	var stock_cycle_exact := true
 	for day in range(6):
 		stock_cycle_exact = stock_cycle_exact and session.get_shop_stock_capacity(chives_item, day) == (3 if day % 3 == 2 else 2)
-	_check(session.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, LAVENDER_ID, SAGE_ID, THYME_ID] and session.get_botanist_seed_unlock_level(CHIVES_ID) == 2 and stock_cycle_exact, "Pan Kořínek dál řadí pažitku jako třetí nabídku, odemyká ji na úrovni 2 a drží cyklus skladu 2/2/3")
+	_check(session.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, LAVENDER_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID] and session.get_botanist_seed_unlock_level(CHIVES_ID) == 2 and stock_cycle_exact, "Pan Kořínek dál řadí pažitku jako třetí nabídku, odemyká ji na úrovni 2 a drží cyklus skladu 2/2/3")
 	var purchase := GameSession.new(catalog)
 	purchase.shop_stock_day = 2000000
 	purchase.shop_stock = purchase._build_shop_stock_for_day(purchase.shop_stock_day)
@@ -3267,12 +3280,12 @@ func _test_phase83_chives() -> void:
 
 	var pack_odds: Dictionary = session.get_botanical_pack_odds()
 	var preferred_new := GameSession.new(catalog)
-	for species_id in ["oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID]:
+	for species_id in ["oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID]:
 		preferred_new._discover_species(species_id)
 	preferred_new.botanical_pack_rng_state = 2
 	var preferred_pack := preferred_new._grant_botanical_pack("phase83_chives", "common_preference", false)
 	var pity := GameSession.new(catalog)
-	for species_id in ["oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID]:
+	for species_id in ["oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID]:
 		pity._discover_species(species_id)
 	pity.botanical_pack_pity = GameSession.BOTANICAL_PACK_PITY_DUPLICATES
 	var sealed_chives := pity._grant_botanical_pack("phase83_chives", "pity_sealed", false)
@@ -3381,12 +3394,12 @@ func _test_phase83_chives() -> void:
 	herbarium_presenter.bind(herbarium_summary, herbarium_status, herbarium_cards)
 	herbarium_presenter.refresh(session)
 	var chives_card: Dictionary = herbarium_cards.get(CHIVES_ID, {})
-	_check(seed_buttons.size() == 11 and chives_seed_locked and chives_seed_enabled and herbarium_cards.size() == 11 and herbarium_summary.text.begins_with("SBÍRKA  3/11 DRUHŮ") and "PAŽITKA" in (chives_card.name as Label).text and "SÍLA TRSU" in (chives_card.behavior as Label).text, "Dynamický výběr semen i herbář zachovají pažitkovou kartu v jedenáctidruhovém katalogu a ukážou její vlastní název i vlastnost")
+	_check(seed_buttons.size() == 12 and chives_seed_locked and chives_seed_enabled and herbarium_cards.size() == 12 and herbarium_summary.text.begins_with("SBÍRKA  3/12 DRUHŮ") and "PAŽITKA" in (chives_card.name as Label).text and "SÍLA TRSU" in (chives_card.behavior as Label).text, "Dynamický výběr semen i herbář zachovají pažitkovou kartu v jedenáctidruhovém katalogu a ukážou její vlastní název i vlastnost")
 	for control in ui_controls:
 		control.free()
 
 	var progression_source := FileAccess.get_file_as_string("res://tools/progression_smoke.gd")
-	_check(session.get_available_species().size() * 12 == 132 and int(132 / 5) + 1 == 27 and "var expected_save_roundtrips := int(cycle_count / SAVE_ROUNDTRIP_INTERVAL) + 1" in progression_source and "save_roundtrips != expected_save_roundtrips" in progression_source, "Plná progression brána pokrývá 132 cyklů a vyžaduje přesně 27 skutečných diskových round-tripů")
+	_check(session.get_available_species().size() * 12 == 144 and int(144 / 5) + 1 == 29 and "var expected_save_roundtrips := int(cycle_count / SAVE_ROUNDTRIP_INTERVAL) + 1" in progression_source and "save_roundtrips != expected_save_roundtrips" in progression_source, "Plná progression brána pokrývá 132 cyklů a vyžaduje přesně 27 skutečných diskových round-tripů")
 
 
 func _test_phase84_marjoram() -> void:
@@ -3394,8 +3407,8 @@ func _test_phase84_marjoram() -> void:
 	var catalog: Dictionary = repository.load_catalog()
 	var marjoram: Dictionary = (catalog.get(MARJORAM_ID, {}) as Dictionary).duplicate(true)
 	var session := GameSession.new(catalog)
-	var expected_catalog_order := ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID]
-	_check(catalog.size() == 11 and session.get_available_species() == expected_catalog_order and session.get_collection_species_ids() == expected_catalog_order and session.get_discovered_species_count() == 2 and not session.is_species_discovered(MARJORAM_ID) and not session.is_species_discovered(PARSLEY_ID) and not session.is_species_discovered(LEMON_BALM_ID) and not session.is_species_discovered(SAGE_ID) and not session.is_species_discovered(THYME_ID), "Fáze 102 zachová majoránku jako sedmý druh a přidá tymián jako jedenáctý bez změny výchozí sbírky 2/11")
+	var expected_catalog_order := ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID]
+	_check(catalog.size() == 12 and session.get_available_species() == expected_catalog_order and session.get_collection_species_ids() == expected_catalog_order and session.get_discovered_species_count() == 2 and not session.is_species_discovered(MARJORAM_ID) and not session.is_species_discovered(PARSLEY_ID) and not session.is_species_discovered(LEMON_BALM_ID) and not session.is_species_discovered(SAGE_ID) and not session.is_species_discovered(THYME_ID), "Fáze 102 zachová majoránku jako sedmý druh a přidá tymián jako jedenáctý bez změny výchozí sbírky 2/12")
 	_check(str(marjoram.get("id", "")) == MARJORAM_ID and str(marjoram.get("display_name", "")) == "Majoránka zahradní" and str(marjoram.get("short_name", "")) == "Majoránka" and str(marjoram.get("ui_name", "")) == "Majoránka zahradní" and str(marjoram.get("variety", "")) == "Majorana" and str(marjoram.get("rarity", "")) == "rare" and str(marjoram.get("accent_hex", "")).to_upper() == "#E7B83F" and int(marjoram.get("catalog_order", 0)) == 70 and int(marjoram.get("starter_seed_count", -1)) == 0 and marjoram.get("acquisition_sources", []) == ["botanist", "mastery", "harvest_drop", "botanical_pack"] and marjoram.get("behavior_ids", []) == ["aroma_preservation"], "Majoránka má vlastní kanonické ID, Rare vzácnost, zlatý akcent, pořadí 70 a všechny schválené zdroje získání")
 	var care_contract := is_equal_approx(float(marjoram.get("growth_seconds", 0.0)), 36000.0) and is_equal_approx(float(marjoram.get("drying_seconds", 0.0)), 10800.0)
 	care_contract = care_contract and is_equal_approx(float(marjoram.get("freshness_grace_seconds", 0.0)), 10800.0) and is_equal_approx(float(marjoram.get("freshness_decay_seconds", 0.0)), 10800.0) and is_equal_approx(float(marjoram.get("minimum_freshness_factor", 0.0)), 0.65)
@@ -3447,7 +3460,7 @@ func _test_phase84_marjoram() -> void:
 	var stock_cycle_exact := true
 	for day in range(8):
 		stock_cycle_exact = stock_cycle_exact and session.get_shop_stock_capacity(marjoram_item, day) == (2 if day % 4 == 2 else 1)
-	_check(session.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, LAVENDER_ID, SAGE_ID, THYME_ID] and session.get_botanist_seed_unlock_level(MARJORAM_ID) == 3 and stock_cycle_exact, "Pan Kořínek zachová majoránku před levandulí, odemyká ji na úrovni 3 a drží cyklus skladu 1/1/2/1")
+	_check(session.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, LAVENDER_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID] and session.get_botanist_seed_unlock_level(MARJORAM_ID) == 3 and stock_cycle_exact, "Pan Kořínek zachová majoránku před levandulí, odemyká ji na úrovni 3 a drží cyklus skladu 1/1/2/1")
 	var purchase := GameSession.new(catalog)
 	purchase.shop_stock_day = 2000000
 	purchase.shop_stock = purchase._build_shop_stock_for_day(purchase.shop_stock_day)
@@ -3495,7 +3508,7 @@ func _test_phase84_marjoram() -> void:
 
 	var pack_odds: Dictionary = session.get_botanical_pack_odds()
 	var pity := GameSession.new(catalog)
-	for species_id in ["oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID]:
+	for species_id in ["oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID]:
 		pity._discover_species(species_id)
 	pity.botanical_pack_pity = GameSession.BOTANICAL_PACK_PITY_DUPLICATES
 	var sealed_majoran := pity._grant_botanical_pack("phase84_marjoram", "pity_sealed", false)
@@ -3604,12 +3617,12 @@ func _test_phase84_marjoram() -> void:
 	herbarium_presenter.bind(herbarium_summary, herbarium_status, herbarium_cards)
 	herbarium_presenter.refresh(session)
 	var marjoram_card: Dictionary = herbarium_cards.get(MARJORAM_ID, {})
-	_check(seed_buttons.size() == 11 and marjoram_seed_locked and marjoram_seed_enabled and herbarium_cards.size() == 11 and herbarium_summary.text.begins_with("SBÍRKA  3/11 DRUHŮ") and "MAJORÁNKA" in (marjoram_card.name as Label).text and "VŮNĚ PO USUŠENÍ" in (marjoram_card.behavior as Label).text, "Dynamický výběr semen i herbář zachovají kartu majoránky v jedenáctidruhovém katalogu a ukážou její vlastní název i vlastnost")
+	_check(seed_buttons.size() == 12 and marjoram_seed_locked and marjoram_seed_enabled and herbarium_cards.size() == 12 and herbarium_summary.text.begins_with("SBÍRKA  3/12 DRUHŮ") and "MAJORÁNKA" in (marjoram_card.name as Label).text and "VŮNĚ PO USUŠENÍ" in (marjoram_card.behavior as Label).text, "Dynamický výběr semen i herbář zachovají kartu majoránky v jedenáctidruhovém katalogu a ukážou její vlastní název i vlastnost")
 	for control in ui_controls:
 		control.free()
 
 	var progression_source := FileAccess.get_file_as_string("res://tools/progression_smoke.gd")
-	_check(session.get_available_species().size() * 12 == 132 and int(132 / 5) + 1 == 27 and "const SAVE_ROUNDTRIP_INTERVAL := 5" in progression_source and "var expected_save_roundtrips := int(cycle_count / SAVE_ROUNDTRIP_INTERVAL) + 1" in progression_source and "save_roundtrips != expected_save_roundtrips" in progression_source, "Fáze 102 rozšíří dynamickou progression bránu na 132 cyklů a přesně 27 diskových round-tripů")
+	_check(session.get_available_species().size() * 12 == 144 and int(144 / 5) + 1 == 29 and "const SAVE_ROUNDTRIP_INTERVAL := 5" in progression_source and "var expected_save_roundtrips := int(cycle_count / SAVE_ROUNDTRIP_INTERVAL) + 1" in progression_source and "save_roundtrips != expected_save_roundtrips" in progression_source, "Fáze 102 rozšíří dynamickou progression bránu na 144 cyklů a přesně 29 diskových round-tripů")
 
 
 func _test_phase85_parsley() -> void:
@@ -3617,8 +3630,8 @@ func _test_phase85_parsley() -> void:
 	var catalog: Dictionary = repository.load_catalog()
 	var parsley: Dictionary = (catalog.get(PARSLEY_ID, {}) as Dictionary).duplicate(true)
 	var session := GameSession.new(catalog)
-	var expected_catalog_order := ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID]
-	_check(catalog.size() == 11 and session.get_available_species() == expected_catalog_order and session.get_collection_species_ids() == expected_catalog_order and session.get_discovered_species_count() == 2 and not session.is_species_discovered(PARSLEY_ID) and not session.is_species_discovered(LEMON_BALM_ID) and not session.is_species_discovered(SAGE_ID) and not session.is_species_discovered(THYME_ID), "Fáze 102 zachová petržel jako osmý produkční druh a přidá tymián bez změny výchozí sbírky 2/11")
+	var expected_catalog_order := ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID]
+	_check(catalog.size() == 12 and session.get_available_species() == expected_catalog_order and session.get_collection_species_ids() == expected_catalog_order and session.get_discovered_species_count() == 2 and not session.is_species_discovered(PARSLEY_ID) and not session.is_species_discovered(LEMON_BALM_ID) and not session.is_species_discovered(SAGE_ID) and not session.is_species_discovered(THYME_ID), "Fáze 102 zachová petržel jako osmý produkční druh a přidá tymián bez změny výchozí sbírky 2/12")
 	_check(str(parsley.get("id", "")) == PARSLEY_ID and str(parsley.get("display_name", "")) == "Petržel zahradní" and str(parsley.get("short_name", "")) == "Petržel" and str(parsley.get("ui_name", "")) == "Petržel zahradní" and str(parsley.get("variety", "")) == "Kadeřavá" and str(parsley.get("rarity", "")) == "common" and not str(parsley.get("accent_hex", "")).is_empty() and int(parsley.get("catalog_order", 0)) == 80 and int(parsley.get("starter_seed_count", -1)) == 0 and parsley.get("acquisition_sources", []) == ["botanist", "mastery", "harvest_drop", "botanical_pack"] and parsley.get("behavior_ids", []) == ["shade_tolerance"], "Petržel má vlastní kanonické ID, Common vzácnost, kadeřavou odrůdu, pořadí 80 a všechny schválené zdroje získání")
 	var care_contract := is_equal_approx(float(parsley.get("growth_seconds", 0.0)), 32400.0) and is_equal_approx(float(parsley.get("drying_seconds", 0.0)), 7200.0)
 	care_contract = care_contract and is_equal_approx(float(parsley.get("freshness_grace_seconds", 0.0)), 7200.0) and is_equal_approx(float(parsley.get("freshness_decay_seconds", 0.0)), 10800.0) and is_equal_approx(float(parsley.get("minimum_freshness_factor", 0.0)), 0.65)
@@ -3702,7 +3715,7 @@ func _test_phase85_parsley() -> void:
 	var stock_cycle_exact := true
 	for day in range(8):
 		stock_cycle_exact = stock_cycle_exact and session.get_shop_stock_capacity(parsley_item, day) == (3 if day % 4 == 1 else 2)
-	_check(session.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, LAVENDER_ID, SAGE_ID, THYME_ID] and session.get_botanist_seed_unlock_level(PARSLEY_ID) == 2 and stock_cycle_exact, "Pan Kořínek řadí petržel mezi rozmarýn a meduňku, odemyká ji na úrovni 2 a drží cyklus skladu 2/3/2/2")
+	_check(session.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, LAVENDER_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID] and session.get_botanist_seed_unlock_level(PARSLEY_ID) == 2 and stock_cycle_exact, "Pan Kořínek řadí petržel mezi rozmarýn a meduňku, odemyká ji na úrovni 2 a drží cyklus skladu 2/3/2/2")
 	var purchase := GameSession.new(catalog)
 	purchase.shop_stock_day = 2000000
 	purchase.shop_stock = purchase._build_shop_stock_for_day(purchase.shop_stock_day)
@@ -3750,7 +3763,7 @@ func _test_phase85_parsley() -> void:
 
 	var pack_odds: Dictionary = session.get_botanical_pack_odds()
 	var pity := GameSession.new(catalog)
-	for species_id in ["oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, LEMON_BALM_ID, SAGE_ID]:
+	for species_id in ["oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID]:
 		pity._discover_species(species_id)
 	pity.botanical_pack_pity = GameSession.BOTANICAL_PACK_PITY_DUPLICATES
 	var sealed_parsley := pity._grant_botanical_pack("phase85_parsley", "pity_sealed", false)
@@ -3859,12 +3872,12 @@ func _test_phase85_parsley() -> void:
 	herbarium_presenter.bind(herbarium_summary, herbarium_status, herbarium_cards)
 	herbarium_presenter.refresh(session)
 	var parsley_card: Dictionary = herbarium_cards.get(PARSLEY_ID, {})
-	_check(seed_buttons.size() == 11 and parsley_seed_locked and parsley_seed_enabled and herbarium_cards.size() == 11 and herbarium_summary.text.begins_with("SBÍRKA  3/11 DRUHŮ") and "PETRŽEL" in (parsley_card.name as Label).text and "TOLERANCE POLOSTÍNU" in (parsley_card.behavior as Label).text, "Dynamický výběr semen i herbář zachovají petržel jako osmou kartu v jedenáctidruhovém katalogu")
+	_check(seed_buttons.size() == 12 and parsley_seed_locked and parsley_seed_enabled and herbarium_cards.size() == 12 and herbarium_summary.text.begins_with("SBÍRKA  3/12 DRUHŮ") and "PETRŽEL" in (parsley_card.name as Label).text and "TOLERANCE POLOSTÍNU" in (parsley_card.behavior as Label).text, "Dynamický výběr semen i herbář zachovají petržel jako osmou kartu v jedenáctidruhovém katalogu")
 	for control in ui_controls:
 		control.free()
 
 	var progression_source := FileAccess.get_file_as_string("res://tools/progression_smoke.gd")
-	_check(session.get_available_species().size() * 12 == 132 and int(132 / 5) + 1 == 27 and "const SAVE_ROUNDTRIP_INTERVAL := 5" in progression_source and "var expected_save_roundtrips := int(cycle_count / SAVE_ROUNDTRIP_INTERVAL) + 1" in progression_source and "save_roundtrips != expected_save_roundtrips" in progression_source, "Fáze 102 rozšíří dynamickou progression bránu na 132 cyklů a přesně 27 diskových round-tripů")
+	_check(session.get_available_species().size() * 12 == 144 and int(144 / 5) + 1 == 29 and "const SAVE_ROUNDTRIP_INTERVAL := 5" in progression_source and "var expected_save_roundtrips := int(cycle_count / SAVE_ROUNDTRIP_INTERVAL) + 1" in progression_source and "save_roundtrips != expected_save_roundtrips" in progression_source, "Fáze 102 rozšíří dynamickou progression bránu na 144 cyklů a přesně 29 diskových round-tripů")
 
 
 func _test_phase86_lemon_balm() -> void:
@@ -3872,8 +3885,8 @@ func _test_phase86_lemon_balm() -> void:
 	var catalog: Dictionary = repository.load_catalog()
 	var lemon_balm: Dictionary = (catalog.get(LEMON_BALM_ID, {}) as Dictionary).duplicate(true)
 	var session := GameSession.new(catalog)
-	var expected_catalog_order := ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID]
-	_check(catalog.size() == 11 and session.get_available_species() == expected_catalog_order and session.get_collection_species_ids() == expected_catalog_order and session.get_discovered_species_count() == 2 and not session.is_species_discovered(LEMON_BALM_ID) and not session.is_species_discovered(SAGE_ID) and not session.is_species_discovered(THYME_ID), "Fáze 102 přidá tymián jako jedenáctý produkční druh a zachová pravdivou výchozí sbírku 2/11")
+	var expected_catalog_order := ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID]
+	_check(catalog.size() == 12 and session.get_available_species() == expected_catalog_order and session.get_collection_species_ids() == expected_catalog_order and session.get_discovered_species_count() == 2 and not session.is_species_discovered(LEMON_BALM_ID) and not session.is_species_discovered(SAGE_ID) and not session.is_species_discovered(THYME_ID), "Fáze 102 přidá tymián jako jedenáctý produkční druh a zachová pravdivou výchozí sbírku 2/12")
 	_check(str(lemon_balm.get("id", "")) == LEMON_BALM_ID and str(lemon_balm.get("display_name", "")) == "Meduňka lékařská" and str(lemon_balm.get("short_name", "")) == "Meduňka" and str(lemon_balm.get("ui_name", "")) == "Meduňka lékařská" and str(lemon_balm.get("variety", "")) == "Pravá" and str(lemon_balm.get("rarity", "")) == "common" and str(lemon_balm.get("accent_hex", "")).to_upper() == "#8BCF45" and int(lemon_balm.get("catalog_order", 0)) == 90 and int(lemon_balm.get("starter_seed_count", -1)) == 0 and lemon_balm.get("acquisition_sources", []) == ["botanist", "mastery", "harvest_drop", "botanical_pack"] and lemon_balm.get("behavior_ids", []) == ["self_seeding"], "Meduňka má kanonické ID, Common vzácnost, odrůdu Pravá, pořadí 90 a všechny schválené zdroje získání")
 	var care_contract := is_equal_approx(float(lemon_balm.get("growth_seconds", 0.0)), 28800.0) and is_equal_approx(float(lemon_balm.get("drying_seconds", 0.0)), 7200.0)
 	care_contract = care_contract and is_equal_approx(float(lemon_balm.get("freshness_grace_seconds", 0.0)), 7200.0) and is_equal_approx(float(lemon_balm.get("freshness_decay_seconds", 0.0)), 10800.0) and is_equal_approx(float(lemon_balm.get("minimum_freshness_factor", 0.0)), 0.65)
@@ -3954,7 +3967,7 @@ func _test_phase86_lemon_balm() -> void:
 	var stock_cycle_exact := true
 	for day in range(8):
 		stock_cycle_exact = stock_cycle_exact and session.get_shop_stock_capacity(lemon_balm_item, day) == (3 if day % 4 == 0 else 2)
-	_check(session.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, LAVENDER_ID, SAGE_ID, THYME_ID] and session.get_botanist_seed_unlock_level(LEMON_BALM_ID) == 3 and stock_cycle_exact, "Pan Kořínek řadí meduňku mezi petržel a oregano, odemyká ji na úrovni 3 a drží cyklus skladu 3/2/2/2")
+	_check(session.get_botanist_shop_species_ids() == ["basil_genovese", "mint_peppermint", CHIVES_ID, "rosemary_officinalis", PARSLEY_ID, LEMON_BALM_ID, "oregano_vulgare", MARJORAM_ID, LAVENDER_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID] and session.get_botanist_seed_unlock_level(LEMON_BALM_ID) == 3 and stock_cycle_exact, "Pan Kořínek řadí meduňku mezi petržel a oregano, odemyká ji na úrovni 3 a drží cyklus skladu 3/2/2/2")
 	var purchase := GameSession.new(catalog)
 	purchase.shop_stock_day = 2000000
 	purchase.shop_stock = purchase._build_shop_stock_for_day(purchase.shop_stock_day)
@@ -4100,12 +4113,12 @@ func _test_phase86_lemon_balm() -> void:
 	herbarium_presenter.bind(herbarium_summary, herbarium_status, herbarium_cards)
 	herbarium_presenter.refresh(ui_session)
 	var lemon_balm_card: Dictionary = herbarium_cards.get(LEMON_BALM_ID, {})
-	_check(seed_buttons.size() == 11 and lemon_balm_seed_locked and lemon_balm_seed_enabled and herbarium_cards.size() == 11 and herbarium_summary.text.begins_with("SBÍRKA  3/11 DRUHŮ") and "MEDUŇKA" in (lemon_balm_card.name as Label).text and "BOHATÝ SAMOVÝSEV" in (lemon_balm_card.behavior as Label).text, "Dynamický výběr semen i herbář zachová meduňkovou kartu v jedenáctidruhovém katalogu a ukáže její vlastní název i vlastnost")
+	_check(seed_buttons.size() == 12 and lemon_balm_seed_locked and lemon_balm_seed_enabled and herbarium_cards.size() == 12 and herbarium_summary.text.begins_with("SBÍRKA  3/12 DRUHŮ") and "MEDUŇKA" in (lemon_balm_card.name as Label).text and "BOHATÝ SAMOVÝSEV" in (lemon_balm_card.behavior as Label).text, "Dynamický výběr semen i herbář zachová meduňkovou kartu v jedenáctidruhovém katalogu a ukáže její vlastní název i vlastnost")
 	for control in ui_controls:
 		control.free()
 
 	var progression_source := FileAccess.get_file_as_string("res://tools/progression_smoke.gd")
-	_check(session.get_available_species().size() * 12 == 132 and int(132 / 5) + 1 == 27 and "const SAVE_ROUNDTRIP_INTERVAL := 5" in progression_source and "var cycle_count := CYCLES_PER_SPECIES * species_rotation.size()" in progression_source and "var expected_save_roundtrips := int(cycle_count / SAVE_ROUNDTRIP_INTERVAL) + 1" in progression_source and "save_roundtrips != expected_save_roundtrips" in progression_source, "Fáze 102 rozšíří dynamickou progression bránu na 132 cyklů a přesně 27 diskových round-tripů")
+	_check(session.get_available_species().size() * 12 == 144 and int(144 / 5) + 1 == 29 and "const SAVE_ROUNDTRIP_INTERVAL := 5" in progression_source and "var cycle_count := CYCLES_PER_SPECIES * species_rotation.size()" in progression_source and "var expected_save_roundtrips := int(cycle_count / SAVE_ROUNDTRIP_INTERVAL) + 1" in progression_source and "save_roundtrips != expected_save_roundtrips" in progression_source, "Fáze 102 rozšíří dynamickou progression bránu na 144 cyklů a přesně 29 diskových round-tripů")
 
 
 func _test_phase91_technical_hardening() -> void:
@@ -4681,10 +4694,10 @@ func _test_phase95_rare_sage_and_story() -> void:
 	var story_scene = preload("res://scripts/professor_story.gd")
 	var catalog: Dictionary = repository.load_catalog()
 	var sage: Dictionary = (catalog.get(SAGE_ID, {}) as Dictionary).duplicate(true)
-	var expected_catalog_order := ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID]
+	var expected_catalog_order := ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID]
 	var session := GameSession.new(catalog)
 	var sage_rarity: Dictionary = session.get_species_rarity_definition(SAGE_ID)
-	_check(catalog.size() == 11 and session.get_available_species() == expected_catalog_order and session.get_collection_species_ids() == expected_catalog_order and session.get_discovered_species_count() == 2 and session.get_collection_completion_percent() == 18, "Fáze 102 přidává tymián jako jedenáctý viditelný druh a nová hra zůstává na pravdivých 2/11 · 18%")
+	_check(catalog.size() == 12 and session.get_available_species() == expected_catalog_order and session.get_collection_species_ids() == expected_catalog_order and session.get_discovered_species_count() == 2 and session.get_collection_completion_percent() == 17, "Fáze 102 přidává tymián jako jedenáctý viditelný druh a nová hra zůstává na pravdivých 2/12 · 17%")
 	_check(str(sage.get("id", "")) == SAGE_ID and str(sage.get("display_name", "")) == "Šalvěj lékařská" and str(sage.get("short_name", "")) == "Šalvěj" and str(sage.get("ui_name", "")) == "Šalvěj lékařská" and str(sage.get("variety", "")) == "Officinalis" and str(sage.get("category", "")) == "Bylinky" and str(sage.get("rarity", "")) == "rare" and int(sage_rarity.get("stars", 0)) == 2 and str(sage_rarity.get("label", "")) == "VZÁCNÁ" and int(sage.get("catalog_order", 0)) == 100 and bool(sage.get("collection_visible", false)), "Šalvěj má stabilní kanonické ID, české názvy, Rare vzácnost se dvěma hvězdami a poslední katalogové pořadí 100")
 	_check(int(sage.get("starter_seed_count", -1)) == 0 and sage.get("acquisition_sources", []) == ["botanist", "mastery", "harvest_drop", "botanical_pack", "professor_story"] and sage.get("behavior_ids", []) == ["modest_feeding"] and str(sage.get("accent_hex", "")).to_upper() == "#B8C99A", "Rare profil nezačíná zdarma, deklaruje všech pět zdrojů získání a jedinou vlastnost modest_feeding")
 	_check(str(sage.get("seed_care_description", "")).contains("20 hodin") and str(sage.get("shop_description", "")).contains("sušší") and str(sage.get("shop_badge", "")) == "VZÁCNÝ DRUH" and int(sage.get("shop_unlock_level", 0)) == 7 and int(sage.get("botanist_shop_order", 0)) == 100 and int(sage.get("seed_price", 0)) == 42 and int(sage.get("shop_stock_base", -1)) == 0 and sage.get("shop_stock_cycle", []) == [1, 0, 0, 0, 0, 0, 0], "Kořínkův profil šalvěje ukazuje 20 hodin, kanonický Rare badge VZÁCNÝ DRUH, cenu 42, odemčení na úrovni 7 a jediný kus týdně")
@@ -4743,7 +4756,7 @@ func _test_phase95_rare_sage_and_story() -> void:
 
 	var pack_state := session.get_botanical_pack_state()
 	var pack_odds: Dictionary = pack_state.get("odds", {})
-	_check(absf(float(pack_odds.get("common", -1.0)) - PACK_COMMON_NO_LEGENDARY) < 0.001 and absf(float(pack_odds.get("rare", -1.0)) - PACK_RARE_NO_LEGENDARY) < 0.001 and absf(float(pack_odds.get("epic", -1.0)) - PACK_EPIC_NO_LEGENDARY) < 0.001 and is_zero_approx(float(pack_odds.get("legendary", -1.0))) and is_zero_approx(float(pack_odds.get("special", -1.0))) and int(pack_state.get("eligible_species_count", -1)) == 11 and int(pack_state.get("ungranted_new_species_count", -1)) == 9, "Tymián ponechá jedenáct způsobilých a devět dosud neudělených druhů; bez Legendary profilu jsou odds přesně 57,894737/31,578947/10,526316/0/0")
+	_check(absf(float(pack_odds.get("common", -1.0)) - PACK_COMMON_NO_LEGENDARY) < 0.001 and absf(float(pack_odds.get("rare", -1.0)) - PACK_RARE_NO_LEGENDARY) < 0.001 and absf(float(pack_odds.get("epic", -1.0)) - PACK_EPIC_NO_LEGENDARY) < 0.001 and is_zero_approx(float(pack_odds.get("legendary", -1.0))) and is_zero_approx(float(pack_odds.get("special", -1.0))) and int(pack_state.get("eligible_species_count", -1)) == 12 and int(pack_state.get("ungranted_new_species_count", -1)) == 10, "Tymián ponechá jedenáct způsobilých a devět dosud neudělených druhů; bez Legendary profilu jsou odds přesně 57,894737/31,578947/10,526316/0/0")
 
 	var sage_order: Dictionary = {}
 	for raw_template in GameSession.ORDER_TEMPLATES:
@@ -4945,7 +4958,7 @@ func _test_phase95_rare_sage_and_story() -> void:
 	_check(int(reward_roundtrip.to_dict().get("schema", 0)) == GameSession.SAVE_SCHEMA and reward_roundtrip.get_seed_count(SAGE_ID) == reward_session.get_seed_count(SAGE_ID) and reward_roundtrip.get_professor_seal_count() == 2 and str(roundtrip_state.get("chapter_id", "")) == "grand_herbarium_exhibition" and str(roundtrip_state.get("status", "")) == "active" and bool(roundtrip_state.get("unread", false)), "Aktuální round-trip zachová šalvějová semínka, obě pečeti a čistou nepřečtenou třetí kapitolu")
 
 	var progression_source := FileAccess.get_file_as_string("res://tools/progression_smoke.gd")
-	_check(session.get_available_species().size() * 12 == 132 and int(132 / 5) + 1 == 27 and "const CYCLES_PER_SPECIES := 12" in progression_source and "var cycle_count := CYCLES_PER_SPECIES * species_rotation.size()" in progression_source and "var expected_save_roundtrips := int(cycle_count / SAVE_ROUNDTRIP_INTERVAL) + 1" in progression_source, "Dynamická progression brána nyní odvodí 132/132 cyklů a přesně 27 save/load round-tripů")
+	_check(session.get_available_species().size() * 12 == 144 and int(144 / 5) + 1 == 29 and "const CYCLES_PER_SPECIES := 12" in progression_source and "var cycle_count := CYCLES_PER_SPECIES * species_rotation.size()" in progression_source and "var expected_save_roundtrips := int(cycle_count / SAVE_ROUNDTRIP_INTERVAL) + 1" in progression_source, "Dynamická progression brána nyní odvodí 132/132 cyklů a přesně 27 save/load round-tripů")
 
 
 func _test_phase96_blended_orders() -> void:
@@ -5634,7 +5647,7 @@ func _test_phase97_grand_herbarium_exhibition() -> void:
 		"Veřejná odměna výstavy je přesně 150 mincí, 120 XP, 3 hnojiva, titul a třetí pečeť bez semen či balíčku"
 	)
 	_check(
-		ready.get_discovered_species_count() == 11
+		ready.get_discovered_species_count() == 12
 		and ready.get_mastery_tier("basil_genovese") >= 3
 		and ready.get_mastery_tier("mint_peppermint") >= 3
 		and ready.get_mastery_tier(SAGE_ID) >= 3,
@@ -6293,9 +6306,9 @@ func _test_phase98_professor_research() -> void:
 	_check(
 		"const CYCLES_PER_SPECIES := 12" in progression_source
 		and "const SAVE_ROUNDTRIP_INTERVAL := 5" in progression_source
-		and offer_session.get_available_species().size() * 12 == 132
-		and int(132 / 5) + 1 == 27,
-		"Nový endgame loop nemění povinnou progression bránu: jedenáct druhů, 132 cyklů a přesně 27 diskových round-tripů"
+		and offer_session.get_available_species().size() * 12 == 144
+		and int(144 / 5) + 1 == 29,
+		"Nový endgame loop nemění povinnou progression bránu: jedenáct druhů, 144 cyklů a přesně 29 diskových round-tripů"
 	)
 	_check(
 		"const CYCLE_COUNT := 48" in endurance_source
@@ -6740,11 +6753,11 @@ func _test_phase92_garden_handover_presenter() -> void:
 	_check(bool(replay_page.get("replay", false)) and bool(skipped_once.get("finished", false)) and bool(skipped_once.get("skipped", false)) and not bool(skipped_once.get("active", true)) and skipped_twice == skipped_once, "Fáze 92 přehrání rozliší replay a explicitní přeskočení je bezpečně idempotentní")
 	_check(immutable_after == immutable_before, "Fáze 92 presenter, replay ani opakované přeskočení nemění mince, XP, inventář, balíčky, herbář nebo vedenou cestu")
 
-	_check(session.get_collection_species_ids().size() == 11 and session.get_discovered_species_count() == 2 and session.get_collection_completion_percent() == 18, "Fáze 102 výchozí herbář odvozuje dvě z jedenácti rostlin jako pravdivých 18 procent")
-	_check(session._discover_species("rosemary_officinalis") and session.get_discovered_species_count() == 3 and session.get_collection_completion_percent() == 27, "Fáze 102 nový objev okamžitě přepočítá jedenáctidruhový herbář na pravdivých 27 procent bez uloženého duplicitního čítače")
+	_check(session.get_collection_species_ids().size() == 12 and session.get_discovered_species_count() == 2 and session.get_collection_completion_percent() == 17, "Fáze 102 výchozí herbář odvozuje dvě z jedenácti rostlin jako pravdivých 18 procent")
+	_check(session._discover_species("rosemary_officinalis") and session.get_discovered_species_count() == 3 and session.get_collection_completion_percent() == 25, "Fáze 102 nový objev okamžitě přepočítá jedenáctidruhový herbář na pravdivých 27 procent bez uloženého duplicitního čítače")
 	for species_id in session.get_collection_species_ids():
 		session._discover_species(species_id)
-	_check(session.get_discovered_species_count() == 11 and session.get_collection_completion_percent() == 100, "Fáze 102 kompletní viditelná sbírka končí přesně na 100 procentech")
+	_check(session.get_discovered_species_count() == 12 and session.get_collection_completion_percent() == 100, "Fáze 102 kompletní viditelná sbírka končí přesně na 100 procentech")
 
 	var hidden_profile: Dictionary = (catalog.get("basil_genovese", {}) as Dictionary).duplicate(true)
 	hidden_profile["id"] = "phase92_hidden"
@@ -6755,7 +6768,7 @@ func _test_phase92_garden_handover_presenter() -> void:
 	var catalog_with_hidden: Dictionary = catalog.duplicate(true)
 	catalog_with_hidden["phase92_hidden"] = hidden_profile
 	var hidden_session := GameSession.new(catalog_with_hidden)
-	_check(hidden_session.is_species_discovered("phase92_hidden") and hidden_session.get_collection_species_ids().size() == 11 and hidden_session.get_discovered_species_count() == 2 and hidden_session.get_collection_completion_percent() == 18, "Fáze 102 skrytý profil může být objevený, ale nezvyšuje čitatel ani jmenovatel veřejného herbáře")
+	_check(hidden_session.is_species_discovered("phase92_hidden") and hidden_session.get_collection_species_ids().size() == 12 and hidden_session.get_discovered_species_count() == 2 and hidden_session.get_collection_completion_percent() == 17, "Fáze 102 skrytý profil může být objevený, ale nezvyšuje čitatel ani jmenovatel veřejného herbáře")
 
 	var saved := hidden_session.to_dict()
 	var restored := GameSession.new(catalog_with_hidden)
@@ -6944,8 +6957,8 @@ func _test_phase102_common_thyme() -> void:
 	var catalog: Dictionary = repository.load_catalog()
 	var thyme: Dictionary = (catalog.get(THYME_ID, {}) as Dictionary).duplicate(true)
 	var session := GameSession.new(catalog)
-	var expected_order := ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID]
-	_check(catalog.size() == 11 and session.get_available_species() == expected_order and session.get_collection_species_ids() == expected_order and session.get_discovered_species_count() == 2 and session.get_collection_completion_percent() == 18, "Fáze 102 přidá tymián jako jedenáctý katalogový druh a nová hra zůstává na pravdivých 2/11 · 18%")
+	var expected_order := ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID]
+	_check(catalog.size() == 12 and session.get_available_species() == expected_order and session.get_collection_species_ids() == expected_order and session.get_discovered_species_count() == 2 and session.get_collection_completion_percent() == 17, "Fáze 102 přidá tymián jako jedenáctý katalogový druh a nová hra zůstává na pravdivých 2/12 · 17%")
 	_check(str(thyme.get("id", "")) == THYME_ID and str(thyme.get("display_name", "")) == "Tymián obecný" and str(thyme.get("short_name", "")) == "Tymián" and str(thyme.get("ui_name", "")) == "Tymián obecný" and str(thyme.get("variety", "")) == "Vulgaris" and str(thyme.get("rarity", "")) == "common" and int(thyme.get("catalog_order", 0)) == 110 and bool(thyme.get("collection_visible", false)), "Tymián má stabilní kanonické ID, české názvy, Common vzácnost a poslední katalogové pořadí 110")
 	_check(int(thyme.get("starter_seed_count", -1)) == 0 and thyme.get("acquisition_sources", []) == ["botanist", "mastery", "harvest_drop", "botanical_pack"] and thyme.get("behavior_ids", []) == ["dry_soil_vigor"] and str(thyme.get("accent_hex", "")).to_upper() == "#6F9E5A", "Tymián nezačíná zdarma, používá čtyři škálovatelné zdroje získání a jedinou vlastnost dry_soil_vigor")
 	_check(str(thyme.get("seed_care_description", "")).contains("11 hodin") and str(thyme.get("shop_badge", "")) == "SUCHOMILNÝ RYTMUS" and int(thyme.get("shop_unlock_level", 0)) == 4 and int(thyme.get("botanist_shop_order", 0)) == 110 and int(thyme.get("seed_price", 0)) == 24 and int(thyme.get("shop_stock_base", -1)) == 1 and thyme.get("shop_stock_cycle", []) == [1, 0, 0, 0], "Kořínkův obchod ukáže jedenáctihodinový tymián, cenu 24, odemčení na úrovni 4 a deterministický čtyřdenní sklad")
@@ -6989,7 +7002,7 @@ func _test_phase102_common_thyme() -> void:
 	shop.coins = 100
 	shop.shop_stock[thyme_item] = 1
 	var purchased := shop.is_botanist_seed_unlocked(THYME_ID) and shop.buy_seed(THYME_ID)
-	_check(shop.get_botanist_shop_species_ids().back() == THYME_ID and shop.get_shop_stock_capacity(thyme_item, 0) == 2 and shop.get_shop_stock_capacity(thyme_item, 1) == 1 and locked_purchase and purchased and shop.coins == 76 and shop.get_seed_count(THYME_ID) == 1 and shop.is_species_discovered(THYME_ID), "Tymián je poslední obchodní karta, do úrovně 4 zůstává zamčený a nákup atomicky odečte 24 mincí, sklad i přidá objev")
+	_check(shop.get_botanist_shop_species_ids()[-2] == THYME_ID and shop.get_shop_stock_capacity(thyme_item, 0) == 2 and shop.get_shop_stock_capacity(thyme_item, 1) == 1 and locked_purchase and purchased and shop.coins == 76 and shop.get_seed_count(THYME_ID) == 1 and shop.is_species_discovered(THYME_ID), "Tymián je poslední obchodní karta, do úrovně 4 zůstává zamčený a nákup atomicky odečte 24 mincí, sklad i přidá objev")
 	shop.journey_step = GameSession.JourneyStep.COMPLETE
 	shop.journey_completed = true
 	shop.journey_reward_claimed = true
@@ -7046,7 +7059,7 @@ func _test_phase102_common_thyme() -> void:
 	var herbarium: Texture2D = presentation.species_herbarium_texture(THYME_ID)
 	_check(assets_exact and preview != null and preview.resource_path == str(expected_paths.sprout) and herbarium != null and herbarium.resource_path == str(expected_paths.mature), "Všech šest tymiánových stavů je vlastní průhledný asset 570×640; náhled používá klíček a herbář zralý trs")
 	var progression_source := FileAccess.get_file_as_string("res://tools/progression_smoke.gd")
-	_check(session.get_available_species().size() * 12 == 132 and int(132 / 5) + 1 == 27 and "var cycle_count := CYCLES_PER_SPECIES * species_rotation.size()" in progression_source and "var expected_save_roundtrips := int(cycle_count / SAVE_ROUNDTRIP_INTERVAL) + 1" in progression_source and "mastery_orders_before < 6" in progression_source, "Progression brána automaticky rozšíří obsah na 132 cyklů a 27 skutečných save/load round-tripů a před šestou mistrovskou zakázkou používá legitimní denní výměny")
+	_check(session.get_available_species().size() * 12 == 144 and int(144 / 5) + 1 == 29 and "var cycle_count := CYCLES_PER_SPECIES * species_rotation.size()" in progression_source and "var expected_save_roundtrips := int(cycle_count / SAVE_ROUNDTRIP_INTERVAL) + 1" in progression_source and "mastery_orders_before < 6" in progression_source, "Progression brána automaticky rozšíří obsah na 132 cyklů a 27 skutečných save/load round-tripů a před šestou mistrovskou zakázkou používá legitimní denní výměny")
 
 
 func _test_phase103_home_locations() -> void:
@@ -7373,13 +7386,13 @@ func _test_phase125_rack_cleanup_and_player_settings() -> void:
 		"Historická Fáze 125 zůstává zdokumentovaná a navazující Phase183 má responzivní geometrii tříikonového doku"
 	)
 	_check(
-		"config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2
-		and "version/name=\"0.71.0-rc61-emulator\"" in preset_source
+		"config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2
+		and "version/name=\"0.72.0-rc62-emulator\"" in preset_source
 		and "bazals-pocket-garden-rc60-emulator-x86_64-debug.apk" in preset_source
 		and GameSession.SAVE_SCHEMA >= 39,
-		"Fáze 125 zůstává zachovaná v navazujícím RC61 code 78 a projekt bezpečně používá save schema 41"
+		"Fáze 125 zůstává zachovaná v navazujícím RC62 code 79 a projekt bezpečně používá save schema 41"
 	)
 
 
@@ -7497,13 +7510,13 @@ func _test_phase126_garden_visual_camera() -> void:
 		"Stojan, pokoj a skleník sdílejí kamerový kontrakt; pokoj má report-only důkaz i samostatnou 360×800 responzivní bránu"
 	)
 	_check(
-		"config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2
-		and "version/name=\"0.71.0-rc61-emulator\"" in preset_source
+		"config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2
+		and "version/name=\"0.72.0-rc62-emulator\"" in preset_source
 		and "bazals-pocket-garden-rc60-emulator-x86_64-debug.apk" in preset_source
 		and GameSession.SAVE_SCHEMA >= 39,
-		"Fáze 126 zůstává zachovaná v navazujícím RC61 code 78 se současným save schema 41"
+		"Fáze 126 zůstává zachovaná v navazujícím RC62 code 79 se současným save schema 41"
 	)
 
 
@@ -7582,10 +7595,10 @@ func _test_phase127_final_visual_system() -> void:
 		and FileAccess.get_sha256("res://assets/ui/greenhouse/greenhouse_interior_phase120.png") == "83c8a58cb3b775ddcb67f3b9a62f6abd2fcf2ee128db656d8431404dab03372b"
 		and FileAccess.get_sha256("res://assets/ui/visual/phase127/room_decor_atlas_v2.png") == "27eae4a9087b1a9c03ee2116d126408f7f434297fd273caee250ba3b4c71e991"
 		and FileAccess.get_sha256("res://assets/ui/visual/phase127/greenhouse_atlas_v1.png") == "f4f80d5a121978f6ff71b6ba94f6bdd098051c601d096335df2c483a8994da6a"
-		and "config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
+		and "config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
 		and GameSession.SAVE_SCHEMA >= 39,
-		"Fáze 127 zachová původní pozadí a její kontrakt pokračuje v aktuální identitě RC61 code 78"
+		"Fáze 127 zachová původní pozadí a její kontrakt pokračuje v aktuální identitě RC62 code 79"
 	)
 
 
@@ -7644,8 +7657,8 @@ func _test_phase128_plants_style_parity() -> void:
 		and "docs/audit/sage-palette-20261010/shop.png" in visual_cases_source
 		and "docs/audit/sage-palette-20261010/measurement.png" in visual_cases_source
 		and "PHASE128_PLANTS_STYLE_PARITY=PREVIEW_AWAITING_ACCEPTANCE" in phase_doc
-		and "config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
+		and "config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
 		and GameSession.SAVE_SCHEMA >= 39,
 		"Fáze 128 zůstává zachovaná v navazujícím RC61 se současným save schema 41"
 	)
@@ -9769,10 +9782,10 @@ func _test_phase157_responsive_detail_header() -> void:
 	var capture_source := FileAccess.get_file_as_string("res://.agents/skills/how-to-grow-validation/scripts/capture_validation.gd")
 	var phase_doc := FileAccess.get_file_as_string("res://docs/PHASE157_ANDROID_DETAIL_HEADER_FIX.md")
 	_check(
-		"config/version=\"0.71.0-rc61\"" in project_source \
-		and preset_source.count("version/code=78") == 3 \
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2 \
-		and "version/name=\"0.71.0-rc61-emulator\"" in preset_source \
+		"config/version=\"0.72.0-rc62\"" in project_source \
+		and preset_source.count("version/code=79") == 3 \
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2 \
+		and "version/name=\"0.72.0-rc62-emulator\"" in preset_source \
 		and "bazals-pocket-garden-rc60-emulator-x86_64-debug.apk" in preset_source \
 		and GameSession.SAVE_SCHEMA >= GameSession.HARVEST_STORAGE_SCHEMA,
 		"Fáze 157 zůstává historicky doložená a současný zdroj navazuje RC61 bez migrace uložené hry"
@@ -10641,10 +10654,10 @@ func _test_phase165_rc58_android_handoff() -> void:
 		)
 	_check(
 		phase_doc_valid
-		and "config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2
-		and "version/name=\"0.71.0-rc61-emulator\"" in preset_source
+		and "config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2
+		and "version/name=\"0.72.0-rc62-emulator\"" in preset_source
 		and "bazals-pocket-garden-rc60-emulator-x86_64-debug.apk" in preset_source
 		and GameSession.SAVE_SCHEMA >= GameSession.HARVEST_STORAGE_SCHEMA,
 		"Fáze 165 zavádí samostatnou RC58 identitu bez migrace save a odděluje technický Android PASS od lidské fyzické brány"
@@ -10998,13 +11011,13 @@ func _test_phase108_rc35_stabilization() -> void:
 	_check(
 		preset_source.count("gradle_build/min_sdk=\"24\"") == 3
 		and preset_source.count("gradle_build/target_sdk=\"36\"") == 3
-		and preset_source.count("version/code=78") == 3
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2
-		and "version/name=\"0.71.0-rc61-emulator\"" in preset_source
+		and preset_source.count("version/code=79") == 3
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2
+		and "version/name=\"0.72.0-rc62-emulator\"" in preset_source
 		and "bazals-pocket-garden-rc60-emulator-x86_64-debug.apk" in preset_source
-		and "config/version=\"0.71.0-rc61\"" in project_source
+		and "config/version=\"0.72.0-rc62\"" in project_source
 		and GameSession.SAVE_SCHEMA >= 39,
-		"Aktuální RC61 code 78 zachovává minSdk 24, targetSdk 36 a save schema 41"
+		"Aktuální RC62 code 79 zachovává minSdk 24, targetSdk 36 a save schema 41"
 	)
 
 
@@ -11542,10 +11555,10 @@ func _test_phase115_greenhouse_eggplant() -> void:
 		and "comic-greenhouse-eggplant-growing.png" in capture_source
 		and "comic-greenhouse-level4-compact.png" in capture_source
 		and "GREENHOUSE_EGGPLANT_SCHEMA" in phase_doc
-		and "config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2,
-		"Úroveň 5 odemkne lilek, UI má vlastní kresbu, capture oba report-only důkazy a aktuální RC61 metadata používají code 78"
+		and "config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2,
+		"Úroveň 5 odemkne lilek, UI má vlastní kresbu, capture oba report-only důkazy a aktuální RC62 metadata používají code 79"
 	)
 	view.queue_free()
 
@@ -11749,9 +11762,9 @@ func _test_phase116_greenhouse_orders() -> void:
 		and 'str(payload.get("order_kind", "single")) == "greenhouse"' in main_source
 		and "comic-greenhouse-order-ready.png" in capture_source
 		and "GREENHOUSE_ORDER_SCHEMA = 35" in phase_doc
-		and "config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2
+		and "config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2
 		and "bazals-pocket-garden-rc60-emulator-x86_64-debug.apk" in preset_source,
 		"Runtime fáze 116 zůstává propojený a aktuální Android metadata bezpečně navazují RC61"
 	)
@@ -11908,9 +11921,9 @@ func _test_phase117_greenhouse_quality_orders() -> void:
 	_check(
 		"comic-greenhouse-quality-order-ready.png" in capture_source
 		and "GREENHOUSE_QUALITY_ORDER_SCHEMA = 36" in phase_doc
-		and "config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2
+		and "config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2
 		and "bazals-pocket-garden-rc60-emulator-x86_64-debug.apk" in preset_source,
 		"Capture, dokumentace a všechny Android presety nesou jednotný kontrakt fáze 117 v aktuálním RC61"
 	)
@@ -12110,9 +12123,9 @@ func _test_phase118_greenhouse_reputation() -> void:
 		"comic-greenhouse-reputation-progress.png" in capture_source
 		and "comic-greenhouse-reputation-master.png" in capture_source
 		and "GREENHOUSE_REPUTATION_SCHEMA = 37" in phase_doc
-		and "config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2
+		and "config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2
 		and "bazals-pocket-garden-rc60-emulator-x86_64-debug.apk" in preset_source,
 		"Capture a dokumentace zachovají fázi 118, zatímco aktuální projekt a Android presety bezpečně navazují RC61"
 	)
@@ -12173,9 +12186,9 @@ func _test_phase119_global_swipe_navigation() -> void:
 		and "comic-swipe-transition-left.png" in capture_source
 		and "comic-swipe-transition-right.png" in capture_source
 		and "PHASE119_GLOBAL_SWIPE_NAVIGATION=" in phase_doc
-		and "config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2
+		and "config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2
 		and "bazals-pocket-garden-rc60-emulator-x86_64-debug.apk" in preset_source,
 		"Zdroj, report-only capture, dokumentace a Android presety zachovají kontrakt fáze 119 v navazujícím RC61"
 	)
@@ -12212,9 +12225,9 @@ func _test_phase120_raised_greenhouse_visuals() -> void:
 		and "_draw_background_cover" in greenhouse_source
 		and "_draw_water_drop" in greenhouse_source
 		and "PHASE120_RAISED_GREENHOUSE_VISUALS=" in phase_doc
-		and "config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2
+		and "config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2
 		and "bazals-pocket-garden-rc60-emulator-x86_64-debug.apk" in preset_source,
 		"Originální pozadí, perspektivní kresba záhonů, dokumentace a Android presety tvoří jednotný kontrakt fáze 120 uchovaný v navazujícím RC61"
 	)
@@ -12475,9 +12488,9 @@ func _test_phase44_android_notifications() -> void:
 
 func _test_multi_species_catalog() -> void:
 	var catalog := _load_plant_catalog()
-	_check(catalog.size() == 11 and catalog.has("basil_genovese") and catalog.has("mint_peppermint") and catalog.has("rosemary_officinalis") and catalog.has("oregano_vulgare") and catalog.has("lavandula_angustifolia") and catalog.has(CHIVES_ID) and catalog.has(MARJORAM_ID) and catalog.has(PARSLEY_ID) and catalog.has(LEMON_BALM_ID) and catalog.has(SAGE_ID) and catalog.has(THYME_ID), "Datový katalog obsahuje všech jedenáct bylin včetně tymiánu jako samostatné profily")
+	_check(catalog.size() == 12 and catalog.has("basil_genovese") and catalog.has("mint_peppermint") and catalog.has("rosemary_officinalis") and catalog.has("oregano_vulgare") and catalog.has("lavandula_angustifolia") and catalog.has(CHIVES_ID) and catalog.has(MARJORAM_ID) and catalog.has(PARSLEY_ID) and catalog.has(LEMON_BALM_ID) and catalog.has(SAGE_ID) and catalog.has(THYME_ID), "Datový katalog obsahuje všech jedenáct bylin včetně tymiánu jako samostatné profily")
 	var session := GameSession.new(catalog)
-	_check(session.get_available_species() == ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", "lavandula_angustifolia", CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID] and session.mint_seeds == 1 and session.rosemary_seeds == 0 and session.oregano_seeds == 0 and session.get_seed_count("lavandula_angustifolia") == 0 and session.get_seed_count(CHIVES_ID) == 0 and session.get_seed_count(MARJORAM_ID) == 0 and session.get_seed_count(PARSLEY_ID) == 0 and session.get_seed_count(LEMON_BALM_ID) == 0 and session.get_seed_count(SAGE_ID) == 0 and session.get_seed_count(THYME_ID) == 0, "Nová hra nabídne jedenáct stabilně seřazených druhů a devět začíná jako pozdější rozšíření")
+	_check(session.get_available_species() == ["basil_genovese", "mint_peppermint", "oregano_vulgare", "rosemary_officinalis", "lavandula_angustifolia", CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID, THYME_ID, BAY_LEAF_ID] and session.mint_seeds == 1 and session.rosemary_seeds == 0 and session.oregano_seeds == 0 and session.get_seed_count("lavandula_angustifolia") == 0 and session.get_seed_count(CHIVES_ID) == 0 and session.get_seed_count(MARJORAM_ID) == 0 and session.get_seed_count(PARSLEY_ID) == 0 and session.get_seed_count(LEMON_BALM_ID) == 0 and session.get_seed_count(SAGE_ID) == 0 and session.get_seed_count(THYME_ID) == 0, "Nová hra nabídne jedenáct stabilně seřazených druhů a devět začíná jako pozdější rozšíření")
 	session.journey_completed = true
 	session.journey_step = GameSession.JourneyStep.COMPLETE
 	_check(session.plant_seed("mint_peppermint") and session.plant.get_species_id() == "mint_peppermint" and session.mint_seeds == 0 and session.seeds == 1, "Výběr máty spotřebuje pouze její vlastní zásobu a přiřadí profil květináči")
@@ -12533,7 +12546,7 @@ func _test_daily_shop_stock() -> void:
 
 func _test_species_mastery() -> void:
 	var session := GameSession.new(_load_plant_catalog())
-	_check(session.species_progress.size() == 11 and session.get_mastery_tier("basil_genovese") == 1 and session.get_mastery_tier("mint_peppermint") == 1 and session.get_mastery_tier("rosemary_officinalis") == 1 and session.get_mastery_tier("oregano_vulgare") == 1 and session.get_mastery_tier("lavandula_angustifolia") == 1 and session.get_mastery_tier(CHIVES_ID) == 1 and session.get_mastery_tier(MARJORAM_ID) == 1 and session.get_mastery_tier(PARSLEY_ID) == 1 and session.get_mastery_tier(LEMON_BALM_ID) == 1 and session.get_mastery_tier(SAGE_ID) == 1 and session.get_mastery_tier(THYME_ID) == 1, "Herbář založí samostatný bezpečný postup všech jedenácti druhů")
+	_check(session.species_progress.size() == 12 and session.get_mastery_tier("basil_genovese") == 1 and session.get_mastery_tier("mint_peppermint") == 1 and session.get_mastery_tier("rosemary_officinalis") == 1 and session.get_mastery_tier("oregano_vulgare") == 1 and session.get_mastery_tier("lavandula_angustifolia") == 1 and session.get_mastery_tier(CHIVES_ID) == 1 and session.get_mastery_tier(MARJORAM_ID) == 1 and session.get_mastery_tier(PARSLEY_ID) == 1 and session.get_mastery_tier(LEMON_BALM_ID) == 1 and session.get_mastery_tier(SAGE_ID) == 1 and session.get_mastery_tier(THYME_ID) == 1, "Herbář založí samostatný bezpečný postup všech jedenácti druhů")
 	session.species_progress["basil_genovese"] = {"discovered": true, "harvests": 3, "best_quality": 0.74, "orders_completed": 1, "total_dry_g": 11.5, "claimed_tier": 1}
 	_check(session.get_mastery_tier("basil_genovese") == 3 and session.can_claim_mastery_reward("basil_genovese"), "Sklizně, kvalita a zakázky společně odemknou správnou mistrovskou hodnost")
 	var coins_before := session.coins
@@ -12548,7 +12561,7 @@ func _test_species_mastery() -> void:
 	_check(int(saved.schema) == GameSession.SAVE_SCHEMA and int(restored_progress.harvests) == 3 and is_equal_approx(float(restored_progress.best_quality), 0.74) and int(restored_progress.claimed_tier) == 3, "Aktuální save uchová statistiky i vyzvednutou mistrovskou hodnost")
 	var legacy := GameSession.new(_load_plant_catalog())
 	legacy.from_dict({"schema": 5, "coins": 17, "plants": []})
-	_check(legacy.species_progress.size() == 11 and int(legacy.get_species_progress("basil_genovese").claimed_tier) == 1 and int(legacy.get_species_progress("oregano_vulgare").claimed_tier) == 1 and int(legacy.get_species_progress("lavandula_angustifolia").claimed_tier) == 1 and int(legacy.get_species_progress(CHIVES_ID).claimed_tier) == 1 and int(legacy.get_species_progress(MARJORAM_ID).claimed_tier) == 1 and int(legacy.get_species_progress(PARSLEY_ID).claimed_tier) == 1 and int(legacy.get_species_progress(LEMON_BALM_ID).claimed_tier) == 1 and int(legacy.get_species_progress(SAGE_ID).claimed_tier) == 1 and int(legacy.get_species_progress(THYME_ID).claimed_tier) == 1, "Save verze 5 bezpečně doplní výchozí herbář včetně tymiánu bez falešných odměn")
+	_check(legacy.species_progress.size() == 12 and int(legacy.get_species_progress("basil_genovese").claimed_tier) == 1 and int(legacy.get_species_progress("oregano_vulgare").claimed_tier) == 1 and int(legacy.get_species_progress("lavandula_angustifolia").claimed_tier) == 1 and int(legacy.get_species_progress(CHIVES_ID).claimed_tier) == 1 and int(legacy.get_species_progress(MARJORAM_ID).claimed_tier) == 1 and int(legacy.get_species_progress(PARSLEY_ID).claimed_tier) == 1 and int(legacy.get_species_progress(LEMON_BALM_ID).claimed_tier) == 1 and int(legacy.get_species_progress(SAGE_ID).claimed_tier) == 1 and int(legacy.get_species_progress(THYME_ID).claimed_tier) == 1, "Save verze 5 bezpečně doplní výchozí herbář včetně tymiánu bez falešných odměn")
 
 
 func _test_android_export_profile() -> void:
@@ -12793,6 +12806,7 @@ func _test_phase49_grower_journal() -> void:
 	session.species_progress[LEMON_BALM_ID] = {"discovered": true, "harvests": 0, "best_quality": 0.90, "orders_completed": 0, "total_dry_g": 0.0, "claimed_tier": 1}
 	session.species_progress[SAGE_ID] = {"discovered": true, "harvests": 0, "best_quality": 0.90, "orders_completed": 0, "total_dry_g": 0.0, "claimed_tier": 1}
 	session.species_progress[THYME_ID] = {"discovered": true, "harvests": 0, "best_quality": 0.90, "orders_completed": 0, "total_dry_g": 0.0, "claimed_tier": 1}
+	session.species_progress[BAY_LEAF_ID] = {"discovered": true, "harvests": 0, "best_quality": 0.90, "orders_completed": 0, "total_dry_g": 0.0, "claimed_tier": 1}
 	for slot_index in range(5):
 		session.plants[slot_index].stage = PlantSimulation.Stage.VEGETATIVE
 	var snapshot := session.get_grower_journal_snapshot()
@@ -13553,9 +13567,9 @@ func _test_phase121_swipe_transaction_guard() -> void:
 		and "phase121_deferred_release_v1" in main_source
 		and "button.pressed.connect(_on_guarded_action_pressed.bind(callback))" in main_source
 		and "PHASE121_SWIPE_TRANSACTION_GUARD=" in phase_doc
-		and "config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2
+		and "config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2
 		and "bazals-pocket-garden-rc60-emulator-x86_64-debug.apk" in preset_source,
 		"Fáze 121 váže akční tlačítka přes odloženou ochranu stejného release gesta a zůstává zachovaná v navazujícím RC61"
 	)
@@ -13572,9 +13586,9 @@ func _test_phase122_vertical_scroll_transaction_guard() -> void:
 		and "touch_axis_lock != ScreenNavigationControllerScene.DRAG_AXIS_UNDECIDED" in main_source
 		and "var drag_action_suppressed := touch_axis_lock in [" in main_source
 		and "PHASE122_VERTICAL_SCROLL_TRANSACTION_GUARD=" in phase_doc
-		and "config/version=\"0.71.0-rc61\"" in project_source
-		and preset_source.count("version/code=78") == 3
-		and preset_source.count("version/name=\"0.71.0-rc61\"") == 2
+		and "config/version=\"0.72.0-rc62\"" in project_source
+		and preset_source.count("version/code=79") == 3
+		and preset_source.count("version/name=\"0.72.0-rc62\"") == 2
 		and "bazals-pocket-garden-rc60-emulator-x86_64-debug.apk" in preset_source,
 		"Fáze 122 rozšíří ochranu akčních tlačítek na svislý drag a zachová ScrollContainer i samostatný následující tap v RC61"
 	)
@@ -13742,9 +13756,10 @@ func _test_phase92_garden_handover_ui() -> void:
 	instance._activate_session(replay_session)
 	instance._refresh_ui()
 	instance._open_herbarium()
+	instance.herbarium_browse_button.pressed.emit()
 	await process_frame
 	var replay_button := instance.herbarium_replay_from_garden_handover_button as Button
-	_check(instance.herbarium_open and replay_button.visible and replay_button.get_meta("component", "") == "herbarium_handover_replay_v1" and int(replay_button.get_meta("touch_target_min_height", 0)) >= 56 and replay_button.custom_minimum_size.y >= 56.0 and replay_button.size.y >= 56.0 and "SBÍRKA  2/11 DRUHŮ   ·   18%" in instance.herbarium_summary_label.text, "Fáze 102 herbář na 432×960 nabízí viditelné 56px přehrání a pravdivý stav 2/11 · 18%")
+	_check(instance.herbarium_open and replay_button.visible and replay_button.get_meta("component", "") == "herbarium_handover_replay_v1" and int(replay_button.get_meta("touch_target_min_height", 0)) >= 56 and replay_button.custom_minimum_size.y >= 56.0 and replay_button.size.y >= 56.0 and "SBÍRKA  2/12 DRUHŮ   ·   17%" in instance.herbarium_summary_label.text, "Fáze 102 herbář na 432×960 nabízí viditelné 56px přehrání a pravdivý stav 2/12 · 17%")
 	_check(instance.herbarium_scroll.get_meta("mobile_scroll_contract", "") == "mobile_vertical_scroll_v1" and instance.herbarium_scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO and instance.herbarium_scroll.get_v_scroll_bar().max_value > instance.herbarium_scroll.size.y, "Fáze 92 nové tlačítko neodebere herbáři plynulý dotykový scroll dlouhé sbírky")
 	replay_session.species_progress["basil_genovese"] = {"discovered": true, "harvests": 1, "best_quality": 0.60, "orders_completed": 0, "total_dry_g": 4.8, "claimed_tier": 1}
 	instance._refresh_herbarium()
@@ -14745,7 +14760,7 @@ func _test_main_scene_smoke() -> void:
 	instance.session.pending_botanical_packs.clear()
 	instance.session.next_botanical_pack_id = 1
 	# Seed 4 deterministicky zvolí již známý Common druh, takže tento UI test
-	# nerozšíří Herbář a neovlivní jeho následný kontrakt 2/11.
+	# nerozšíří Herbář a neovlivní jeho následný kontrakt 2/12.
 	instance.session.botanical_pack_rng_state = 4
 	instance.session.botanical_pack_pity = 0
 	var ui_pack: Dictionary = instance.session._grant_botanical_pack("ui_test", "mobile_modal", false)
@@ -14916,18 +14931,31 @@ func _test_main_scene_smoke() -> void:
 	_check(instance.herbarium_launcher_button.get_meta("component", "") == "herbarium_detail_launcher_v1" and instance.herbarium_launcher_button.custom_minimum_size.x >= 44.0 and instance.herbarium_launcher_button.custom_minimum_size.y >= 44.0 and instance.herbarium_launcher_button.icon != null and instance.herbarium_launcher_button.tooltip_text == "Herbář" and instance.herbarium_modal.get_meta("component", "") == "fullscreen_herbarium_modal_v1" and instance.herbarium_modal.z_index > instance.seed_selector_modal.z_index and instance.herbarium_modal.mouse_filter == Control.MOUSE_FILTER_STOP, "Herbář zachová čtyři hlavní záložky, popsanou malovanou ikonu s cílem alespoň 44 px a samostatný blokující mobilní modal")
 	instance._open_herbarium()
 	await process_frame
-	_check(instance.herbarium_open and instance.herbarium_modal.visible and instance.herbarium_cards.size() == 11 and instance.herbarium_cards.has("oregano_vulgare") and instance.herbarium_cards.has("lavandula_angustifolia") and instance.herbarium_cards.has(CHIVES_ID) and instance.herbarium_cards.has(MARJORAM_ID) and instance.herbarium_cards.has(PARSLEY_ID) and instance.herbarium_cards.has(LEMON_BALM_ID) and instance.herbarium_cards.has(SAGE_ID) and instance.herbarium_cards.has(THYME_ID) and instance.herbarium_summary_label.text.begins_with("SBÍRKA  2/11 DRUHŮ"), "Fullscreen herbář vykreslí všech jedenáct druhů včetně tymiánu a pravdivě oddělí dvě objevené rostliny od celého katalogu")
+	_check(instance.herbarium_open and instance.herbarium_modal.visible and instance.herbarium_cards.size() == 12 and instance.herbarium_cards.has("oregano_vulgare") and instance.herbarium_cards.has("lavandula_angustifolia") and instance.herbarium_cards.has(CHIVES_ID) and instance.herbarium_cards.has(MARJORAM_ID) and instance.herbarium_cards.has(PARSLEY_ID) and instance.herbarium_cards.has(LEMON_BALM_ID) and instance.herbarium_cards.has(SAGE_ID) and instance.herbarium_cards.has(THYME_ID) and instance.herbarium_summary_label.text.begins_with("SBÍRKA  2/12 DRUHŮ"), "Fullscreen herbář vykreslí všech jedenáct druhů včetně tymiánu a pravdivě oddělí dvě objevené rostliny od celého katalogu")
 	instance.feedback_layer.finish_all()
 	instance._on_session_feedback("care_reminder", 0, {})
 	_check(instance.feedback_layer.is_idle(), "Automatická připomínka péče neblikne přes Herbář ani jiný blokující mobilní dialog")
+	_check(instance.herbarium_welcome.is_visible_in_tree() and instance.herbarium_browse_button.is_visible_in_tree()
+		and not instance.herbarium_scroll.is_visible_in_tree(), "Herbář nejprve ukáže Martinu a otevření sbírky je volitelné")
+	instance.herbarium_browse_button.pressed.emit()
+	await process_frame
 	var basil_card: Dictionary = instance.herbarium_cards.get("basil_genovese", {})
 	_check(instance.herbarium_scroll != null and instance.herbarium_scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO and instance.herbarium_scroll.scroll_deadzone == 6 and not instance.herbarium_scroll.follow_focus and instance.herbarium_scroll.mouse_filter == Control.MOUSE_FILTER_STOP and instance.herbarium_scroll.get_meta("mobile_scroll_contract", "") == "mobile_vertical_scroll_v1" and instance.herbarium_scroll.get_meta("scroll_id", "") == "herbarium", "Herbář má hotové nastavení dotykového scroll kontraktu")
 	_check(not basil_card.is_empty() and (basil_card.panel as Control).mouse_filter == Control.MOUSE_FILTER_PASS and (basil_card.claim as Control).mouse_filter == Control.MOUSE_FILTER_PASS and (basil_card.claim as Button).custom_minimum_size.y >= 54.0 and (basil_card.goal as Label).autowrap_mode == TextServer.AUTOWRAP_WORD_SMART, "Karta druhu má čitelný mobilní cíl, postup a velké tlačítko odměny; karty i tlačítko nechávají vertikální drag scrollu")
 	instance.session.species_progress["basil_genovese"] = {"discovered": true, "harvests": 1, "best_quality": 0.60, "orders_completed": 0, "total_dry_g": 4.8, "claimed_tier": 1}
 	instance._refresh_herbarium()
+	var basil_tile: Dictionary = instance.herbarium_species_tiles.get("basil_genovese", {})
+	_check(basil_tile.size() > 0 and (basil_tile.button as Button).is_visible_in_tree() and not (basil_card.panel as Control).is_visible_in_tree(), "Herbář po otevření ukáže přehled a podrobnosti skryje")
+	(basil_tile.button as Button).pressed.emit()
+	_check(instance.herbarium_selected_species == "basil_genovese" and (basil_card.panel as Control).is_visible_in_tree() and not instance.herbarium_scroll.is_visible_in_tree(), "Klepnutí na bylinku otevře jen její kartu")
 	var mastery_coins_before: int = instance.session.coins
 	(basil_card.claim as Button).pressed.emit()
 	_check(instance.session.coins == mastery_coins_before + 10 and int(instance.session.get_species_progress("basil_genovese").claimed_tier) == 2 and "Odměna byla připsána" in instance.herbarium_status_label.text, "Vyzvednutí přes skutečné tlačítko připíše jedinou čekající odměnu a obnoví stav herbáře")
+	instance.herbarium_footer_action.pressed.emit()
+	_check(instance.herbarium_open and instance.herbarium_selected_species.is_empty() and instance.herbarium_scroll.is_visible_in_tree(), "Zpět z karty vrátí hráče na přehled herbáře")
+	instance.herbarium_footer_action.pressed.emit()
+	_check(instance.herbarium_open and instance.herbarium_welcome.is_visible_in_tree() and not instance.herbarium_scroll.is_visible_in_tree(),
+		"Zpět ze sbírky vrátí hráče k Martině")
 	instance._close_herbarium()
 	_check(not instance.herbarium_open and not instance.herbarium_modal.visible, "Zavření herbáře vrátí hráče do stejného detailu bez nové hlavní záložky")
 	await create_timer(0.75).timeout
@@ -15312,7 +15340,7 @@ func _test_main_scene_smoke() -> void:
 	_check(instance.guide_modal.visible and instance.guide_modal_character.get_mood_name() == "celebrate" and instance.audio_haptics.last_cue == "fanfare", "Profesor, vizuální reward efekt a zvukový fanfárový motiv společně oslaví splněnou zakázku")
 	instance._set_guide_modal_open(false, false)
 	instance._set_shop_category("all")
-	var runtime_shop_maps_ok: bool = instance.shop_owned_labels.size() == 12 and instance.shop_seed_buttons.size() == 11
+	var runtime_shop_maps_ok: bool = instance.shop_owned_labels.size() == 13 and instance.shop_seed_buttons.size() == 12
 	for runtime_species_id in ["basil_genovese", LAVENDER_ID, CHIVES_ID, MARJORAM_ID, PARSLEY_ID, LEMON_BALM_ID, SAGE_ID]:
 		runtime_shop_maps_ok = runtime_shop_maps_ok and instance.shop_owned_labels.has(runtime_species_id) and instance.shop_seed_buttons.has(runtime_species_id)
 		if runtime_shop_maps_ok:
@@ -15326,7 +15354,7 @@ func _test_main_scene_smoke() -> void:
 		var product_icon := candidate as TextureRect
 		if product_icon != null and product_icon.get_meta("shop_product_icon_family", "") == "uniform_shop_product_icon_v6":
 			uniform_shop_icons.append(product_icon)
-	var uniform_shop_icon_policy_ok := uniform_shop_icons.size() == 18
+	var uniform_shop_icon_policy_ok := uniform_shop_icons.size() == 19
 	var sun_ray_safe_icons := 0
 	for product_icon in uniform_shop_icons:
 		uniform_shop_icon_policy_ok = uniform_shop_icon_policy_ok \
@@ -15372,7 +15400,7 @@ func _test_main_scene_smoke() -> void:
 	instance._set_seed_selector_open(true)
 	await process_frame
 	await process_frame
-	var selector_catalog_ok: bool = instance.seed_species_buttons.size() == 11
+	var selector_catalog_ok: bool = instance.seed_species_buttons.size() == 12
 	var selector_geometry_ok := selector_catalog_ok
 	var selector_text_layout_ok := selector_catalog_ok
 	var selector_dynamic_height_seen := false

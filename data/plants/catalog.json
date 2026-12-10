@@ -56,6 +56,11 @@
       "id": "thymus_vulgaris",
       "path": "res://data/plants/thymus_vulgaris.json",
       "catalog_order": 110
+    },
+    {
+      "id": "laurus_nobilis",
+      "path": "res://data/plants/laurus_nobilis.json",
+      "catalog_order": 120
     }
   ]
 }

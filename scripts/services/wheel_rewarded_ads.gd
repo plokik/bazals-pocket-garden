@@ -21,3 +21,12 @@ func state() -> Dictionary:
 
 func acknowledge(id: String) -> void:
 	if available(): backend.acknowledge(id)
+
+func privacy_options_required() -> bool:
+	return bool(state().get("privacy_required", false))
+
+func privacy_busy() -> bool:
+	return str(state().get("privacy_status", "idle")) in ["checking", "loading_form", "form", "options"]
+
+func show_privacy_options() -> bool:
+	return available() and bool(backend.showPrivacyOptions())

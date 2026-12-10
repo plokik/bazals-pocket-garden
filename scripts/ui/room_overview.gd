@@ -842,11 +842,11 @@ func _draw_title() -> void:
 	var title_font_size := maxi(14, roundi(title_rect.size.y * 0.39))
 	var title_text_x := leaf_rect.end.x + title_rect.size.y * 0.10
 	var title_text_width := maxf(1.0, title_rect.end.x - title_text_x - title_rect.size.y * 0.18)
-	draw_string(FontExtraBold, Vector2(title_text_x, title_rect.position.y + title_rect.size.y * 0.68), "MOJE ROSTLINY", HORIZONTAL_ALIGNMENT_CENTER, title_text_width, title_font_size, INK)
+	draw_string(FontExtraBold, Vector2(title_text_x, title_rect.position.y + title_rect.size.y * 0.68), GameLocale.text("MOJE ROSTLINY"), HORIZONTAL_ALIGNMENT_CENTER, title_text_width, title_font_size, INK)
 	if session == null:
 		return
 	var font_size := maxi(12, roundi(count_rect.size.y * 0.36))
-	draw_string(FontExtraBold, count_rect.position + Vector2(0.0, count_rect.size.y * 0.68), "%d/10" % displayed_occupied_count, HORIZONTAL_ALIGNMENT_CENTER, count_rect.size.x, font_size, INK)
+	draw_string(FontExtraBold, count_rect.position + Vector2(0.0, count_rect.size.y * 0.68), GameLocale.text("%d/10" % displayed_occupied_count), HORIZONTAL_ALIGNMENT_CENTER, count_rect.size.x, font_size, INK)
 
 
 func _draw_painted_card(rect: Rect2, fill: Color) -> void:
@@ -918,7 +918,7 @@ func _draw_comic_locked_slot(visual_rect: Rect2, required_level: int, pulse: flo
 	_draw_painted_card(plaque, Color("#fff4cf"))
 	var text := "ÚROVEŇ %d" % required_level
 	var typography := _label_text_geometry(plaque, text, false)
-	draw_string(FontExtraBold, typography.baseline, text, HORIZONTAL_ALIGNMENT_CENTER, typography.rect.size.x, typography.font_size, INK)
+	draw_string(FontExtraBold, typography.baseline, GameLocale.text(text), HORIZONTAL_ALIGNMENT_CENTER, typography.rect.size.x, typography.font_size, INK)
 
 
 func _slot_label_rect(rect: Rect2) -> Rect2:
@@ -957,7 +957,7 @@ func _label_text_geometry(plaque: Rect2, text: String, with_status: bool = true)
 	if with_status:
 		area.size.y = maxf(1.0, _status_badge_visual_rect(plaque).position.y - 0.3 - area.position.y)
 	var font_size := maxi(7, roundi(plaque.size.y * 0.28))
-	while font_size > 1 and (FontExtraBold.get_height(font_size) > area.size.y or FontExtraBold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > area.size.x):
+	while font_size > 1 and (FontExtraBold.get_height(font_size) > area.size.y or FontExtraBold.get_string_size(GameLocale.text(text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > area.size.x):
 		font_size -= 1
 	var text_height := FontExtraBold.get_height(font_size)
 	var text_rect := Rect2(area.position + Vector2(0.0, (area.size.y - text_height) * 0.5), Vector2(area.size.x, text_height))
@@ -970,7 +970,7 @@ func _draw_comic_slot_label(rect: Rect2, slot: PlantSimulation) -> void:
 	_draw_painted_card(rect, Color("#e7efc7") if is_empty or is_in_storage else Color("#fff4cf"))
 	var text := "PŘIDAT" if is_empty else ("VE SKLADU" if is_in_storage else slot.get_short_name().to_upper())
 	var typography := _label_text_geometry(rect, text, not is_in_storage)
-	draw_string(FontExtraBold, typography.baseline, text, HORIZONTAL_ALIGNMENT_CENTER, typography.rect.size.x, typography.font_size, INK)
+	draw_string(FontExtraBold, typography.baseline, GameLocale.text(text), HORIZONTAL_ALIGNMENT_CENTER, typography.rect.size.x, typography.font_size, INK)
 
 
 func _locked_texture_rect(rect: Rect2) -> Rect2:
@@ -1050,7 +1050,7 @@ func _draw_status_badge_art(center: Vector2, slot: PlantSimulation) -> void:
 		return
 	if slot.stage == PlantSimulation.Stage.EMPTY:
 		draw_circle(center, 8.3, COMIC_GREEN, true, -1.0, true)
-		draw_string(FontExtraBold, center + Vector2(-9.0, 6.0), "+", HORIZONTAL_ALIGNMENT_CENTER, 18.0, 17, COMIC_INK)
+		draw_string(FontExtraBold, center + Vector2(-9.0, 6.0), GameLocale.text("+"), HORIZONTAL_ALIGNMENT_CENTER, 18.0, 17, COMIC_INK)
 		return
 	if slot.moisture < 38.0:
 		var drop := PackedVector2Array([

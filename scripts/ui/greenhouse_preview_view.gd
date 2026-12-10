@@ -387,11 +387,11 @@ func _layout_crop_selector() -> void:
 	for button in crop_buttons:
 		var minimum := TOUCH_TARGET_MIN
 		for line: String in button.text.split("\n"):
-			minimum = maxf(minimum, ceilf(FontExtraBold.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, CROP_CHOICE_FONT_SIZE).x) + CROP_TEXT_INSET * 2.0 + 4.0)
+			minimum = maxf(minimum, ceilf(FontExtraBold.get_string_size(GameLocale.text(line), HORIZONTAL_ALIGNMENT_LEFT, -1, CROP_CHOICE_FONT_SIZE).x) + CROP_TEXT_INSET * 2.0 + 4.0)
 		minimum_widths.append(minimum)
 		captions.append(button.text)
 		needed_width += minimum
-	var signature := str([size, showing, captions])
+	var signature := str([size, showing, captions, GameLocale.language])
 	if signature == _crop_layout_signature:
 		return
 	_crop_layout_signature = signature
@@ -580,8 +580,8 @@ func _draw_title() -> void:
 	var title_line := Rect2(panel_rect.position + Vector2(TITLE_TEXT_HORIZONTAL_INSET, 8.0 if compact else TITLE_TEXT_LINE_TOP), Vector2(text_width, TITLE_TEXT_LINE_HEIGHT))
 	var subtitle_line := Rect2(panel_rect.position + Vector2(TITLE_TEXT_HORIZONTAL_INSET, 24.0 if compact else TITLE_SUBTITLE_LINE_TOP), Vector2(text_width, TITLE_SUBTITLE_LINE_HEIGHT))
 	var title_size := 13 if compact else TITLE_TEXT_FONT_SIZE
-	draw_string(FontExtraBold, PaintedDetailArt.centered_text_baseline(FontExtraBold, title_size, title_line), "SKLENÍK", HORIZONTAL_ALIGNMENT_CENTER, text_width, title_size, ComicUITheme.INK)
-	draw_string(FontSemiBold, PaintedDetailArt.centered_text_baseline(FontSemiBold, TITLE_SUBTITLE_FONT_SIZE, subtitle_line), "4 ZÁH. · 5 PLOD." if compact else "4 ZÁHONY · 5 PLODIN", HORIZONTAL_ALIGNMENT_CENTER, text_width, TITLE_SUBTITLE_FONT_SIZE, ComicUITheme.NAVY)
+	draw_string(FontExtraBold, PaintedDetailArt.centered_text_baseline(FontExtraBold, title_size, title_line), GameLocale.text("SKLENÍK"), HORIZONTAL_ALIGNMENT_CENTER, text_width, title_size, ComicUITheme.INK)
+	draw_string(FontSemiBold, PaintedDetailArt.centered_text_baseline(FontSemiBold, TITLE_SUBTITLE_FONT_SIZE, subtitle_line), GameLocale.text("4 ZÁH. · 5 PLOD." if compact else "4 ZÁHONY · 5 PLODIN"), HORIZONTAL_ALIGNMENT_CENTER, text_width, TITLE_SUBTITLE_FONT_SIZE, ComicUITheme.NAVY)
 
 
 func _draw_wallet_panel() -> void:
@@ -805,8 +805,8 @@ func _draw_bed(index: int, rect: Rect2, state: Dictionary) -> void:
 		# top-left soil corner, not to the rectangular touch bounds on the floor.
 		number_position = soil_polygon[0] + Vector2(10.0, 20.0)
 	draw_circle(number_position + Vector2(6.0, -6.0), 12.0, Color("#12343a", 0.82))
-	draw_string(FontExtraBold, number_position + Vector2(1.0, 1.0), "%d" % (index + 1), HORIZONTAL_ALIGNMENT_CENTER, 12.0, 12, Color("#07131c"))
-	draw_string(FontExtraBold, number_position, "%d" % (index + 1), HORIZONTAL_ALIGNMENT_CENTER, 12.0, 12, ComicUITheme.CREAM)
+	draw_string(FontExtraBold, number_position + Vector2(1.0, 1.0), GameLocale.text("%d" % (index + 1)), HORIZONTAL_ALIGNMENT_CENTER, 12.0, 12, Color("#07131c"))
+	draw_string(FontExtraBold, number_position, GameLocale.text("%d" % (index + 1)), HORIZONTAL_ALIGNMENT_CENTER, 12.0, 12, ComicUITheme.CREAM)
 
 
 func _phase150_crop_rect(asset_id: String, crop_role: String, stage: String, progress: float, bay_rect: Rect2, bounds: Rect2, fallback_fill: float) -> Rect2:
@@ -886,7 +886,7 @@ func _draw_tomato_crop(soil_rect: Rect2, stage: String, progress: float) -> void
 			draw_circle(Vector2(x - 5.0, stem_bottom - stem_height * 0.40), 6.0, tomato_color)
 			draw_circle(Vector2(x + 6.0, stem_bottom - stem_height * 0.53), 6.0, tomato_color)
 	if stage == "needs_water":
-		draw_string(FontExtraBold, Vector2(soil_rect.position.x, soil_rect.position.y + 18.0), "KAPKA", HORIZONTAL_ALIGNMENT_CENTER, soil_rect.size.x, 8, Color("#72d9ff"))
+		draw_string(FontExtraBold, Vector2(soil_rect.position.x, soil_rect.position.y + 18.0), GameLocale.text("KAPKA"), HORIZONTAL_ALIGNMENT_CENTER, soil_rect.size.x, 8, Color("#72d9ff"))
 
 
 func _draw_pepper_crop(soil_rect: Rect2, stage: String, progress: float) -> void:
@@ -907,7 +907,7 @@ func _draw_pepper_crop(soil_rect: Rect2, stage: String, progress: float) -> void
 			draw_circle(pepper_center + Vector2(3.0, 0.0), 5.5, pepper_color)
 			draw_circle(pepper_center + Vector2(0.0, 4.0), 6.0, pepper_color)
 	if stage == "needs_water":
-		draw_string(FontExtraBold, Vector2(soil_rect.position.x, soil_rect.position.y + 18.0), "KAPKA", HORIZONTAL_ALIGNMENT_CENTER, soil_rect.size.x, 8, Color("#72d9ff"))
+		draw_string(FontExtraBold, Vector2(soil_rect.position.x, soil_rect.position.y + 18.0), GameLocale.text("KAPKA"), HORIZONTAL_ALIGNMENT_CENTER, soil_rect.size.x, 8, Color("#72d9ff"))
 
 
 func _draw_radish_crop(soil_rect: Rect2, stage: String, progress: float) -> void:
@@ -925,7 +925,7 @@ func _draw_radish_crop(soil_rect: Rect2, stage: String, progress: float) -> void
 			draw_circle(Vector2(x, soil_line + 1.0), bulb_radius, bulb_color)
 			draw_line(Vector2(x, soil_line + bulb_radius), Vector2(x, soil_line + bulb_radius + 3.0), Color("#f4e7d3"), 1.5)
 	if stage == "needs_water":
-		draw_string(FontExtraBold, Vector2(soil_rect.position.x, soil_rect.position.y + 18.0), "KAPKA", HORIZONTAL_ALIGNMENT_CENTER, soil_rect.size.x, 8, Color("#72d9ff"))
+		draw_string(FontExtraBold, Vector2(soil_rect.position.x, soil_rect.position.y + 18.0), GameLocale.text("KAPKA"), HORIZONTAL_ALIGNMENT_CENTER, soil_rect.size.x, 8, Color("#72d9ff"))
 
 
 func _draw_cucumber_crop(soil_rect: Rect2, stage: String, progress: float) -> void:
@@ -952,7 +952,7 @@ func _draw_cucumber_crop(soil_rect: Rect2, stage: String, progress: float) -> vo
 			draw_circle(Vector2(0.0, 7.0), 4.0, cucumber_color)
 			draw_set_transform(Vector2.ZERO, 0.0)
 	if stage == "needs_water":
-		draw_string(FontExtraBold, Vector2(soil_rect.position.x, soil_rect.position.y + 18.0), "KAPKA", HORIZONTAL_ALIGNMENT_CENTER, soil_rect.size.x, 8, Color("#72d9ff"))
+		draw_string(FontExtraBold, Vector2(soil_rect.position.x, soil_rect.position.y + 18.0), GameLocale.text("KAPKA"), HORIZONTAL_ALIGNMENT_CENTER, soil_rect.size.x, 8, Color("#72d9ff"))
 
 
 func _draw_eggplant_crop(soil_rect: Rect2, stage: String, progress: float) -> void:
@@ -970,7 +970,7 @@ func _draw_eggplant_crop(soil_rect: Rect2, stage: String, progress: float) -> vo
 			draw_circle(fruit_center + Vector2(0.0, 7.0), 5.0, fruit_color)
 			draw_line(fruit_center + Vector2(0.0, -5.0), fruit_center + Vector2(-1.0, -9.0), Color("#357d42"), 2.0)
 	if stage == "needs_water":
-		draw_string(FontExtraBold, Vector2(soil_rect.position.x, soil_rect.position.y + 18.0), "KAPKA", HORIZONTAL_ALIGNMENT_CENTER, soil_rect.size.x, 8, Color("#72d9ff"))
+		draw_string(FontExtraBold, Vector2(soil_rect.position.x, soil_rect.position.y + 18.0), GameLocale.text("KAPKA"), HORIZONTAL_ALIGNMENT_CENTER, soil_rect.size.x, 8, Color("#72d9ff"))
 
 
 func _draw_status_panel() -> void:

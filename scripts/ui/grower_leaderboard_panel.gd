@@ -539,7 +539,7 @@ func _draw_row(node: Control, row: Dictionary) -> void:
 	var rank := maxi(0, int(row.get("rank", 0)))
 	if rank >= 1 and rank <= 3:
 		var tint: Color = [Color.WHITE, Color("#d0dac7"), Color("#d9ad78")][rank - 1]
-		node.draw_texture_rect_region(art.icon_art, Rect2(4, (_row_height - 34) * .5, 34, 34), art.icon_regions[3], tint)
+		art.SageSkin.token(node, Rect2(4, (_row_height - 34) * .5, 34, 34), rank == 1, false, tint)
 		_text(node, str(rank), Rect2(7, (_row_height - 22) * .5, 28, 22), 12, INK)
 	else:
 		_text(node, (_number(rank) + ".") if rank > 0 else "—", Rect2(3, (_row_height - 24) * .5, 40, 24), 12, INK)

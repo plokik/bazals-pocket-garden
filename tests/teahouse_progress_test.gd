@@ -180,8 +180,45 @@ static func run(tree: SceneTree, check: Callable = Callable()) -> void:
 	_test_load(verify, catalog, session)
 	_test_schema47(verify, catalog)
 	_test_chapter(verify, catalog)
+	_test_replay_suggestion(verify, catalog)
 	SaveManager.writes_blocked = was_blocked
 	print("TEAHOUSE_PROGRESS_CHECKS=%d" % (tree.checks - before_checks))
+
+
+static func _test_replay_suggestion(verify: Callable, catalog: Dictionary) -> void:
+	var session := _session(catalog)
+	var progress = session.teahouse_progress
+	progress.best_stars = _stars([1,2])
+	var before := _snapshot(session)
+	verify.call(progress.replay_suggestion() == {"level_id":3,"reason":"progress"} and _snapshot(session) == before and progress.is_unlocked(3) and not progress.is_unlocked(4), "Čajovna doporučení: nedokončená kapitola pokračuje na další úroveň i s čekající starší odměnou")
+	progress.best_stars = _all_stars()
+	progress.best_stars[1] = 2
+	progress.best_stars[2] = 1
+	progress.best_stars[3] = 1
+	progress.best_stars[6] = 2
+	progress.reward_claimed = _all_rewards()
+	progress.quest_claimed = true
+	progress.chapter_claimed = true
+	before = _snapshot(session)
+	var suggestion: Dictionary = progress.replay_suggestion()
+	verify.call(suggestion == {"level_id":3,"reason":"stars"}, "Čajovna doporučení: nejméně hvězd má přednost a shodu rozhodne nižší číslo úrovně")
+	suggestion.level_id = 9
+	suggestion.reason = "changed by caller"
+	verify.call(progress.replay_suggestion() == {"level_id":3,"reason":"stars"} and _snapshot(session) == before, "Čajovna doporučení: dotaz i změna vráceného slovníku zachovají celý profil")
+	var all_unlocked := progress.unlocked_level() == Levels.COUNT
+	for level_id in range(1,Levels.COUNT+1): all_unlocked = all_unlocked and progress.is_unlocked(level_id)
+	verify.call(all_unlocked and not progress.is_unlocked(Levels.COUNT+1), "Čajovna doporučení: doporučená trojka nezamkne žádnou z deseti hotových úrovní ani neodemkne jedenáctou")
+	progress.reward_claimed[7] = false
+	progress.reward_claimed[5] = false
+	before = _snapshot(session)
+	verify.call(progress.replay_suggestion() == {"level_id":6,"reason":"reward"} and _snapshot(session) == before, "Čajovna doporučení: první čekající odměna má přednost před chybějícími hvězdami bez automatického vyzvednutí")
+	verify.call(progress.claim_level_reward(session,6,func(): return true).ok and progress.replay_suggestion() == {"level_id":8,"reason":"reward"}, "Čajovna doporučení: po běžném vyzvednutí nabídne další čekající odměnu")
+	verify.call(progress.claim_level_reward(session,8,func(): return true).ok and progress.replay_suggestion() == {"level_id":3,"reason":"stars"}, "Čajovna doporučení: po poslední čekající odměně naváže na nejnižší hvězdy")
+	verify.call(progress.complete_level(session,3,3,func(): return true).ok and progress.replay_suggestion() == {"level_id":4,"reason":"stars"}, "Čajovna doporučení: běžně uložené zlepšení posune doporučení na zbývající jednu hvězdu")
+	verify.call(progress.complete_level(session,4,3,func(): return true).ok and progress.replay_suggestion() == {"level_id":2,"reason":"stars"}, "Čajovna doporučení: po jednohvězdových úrovních doporučí nejnižší dvouhvězdovou")
+	progress.best_stars = _all_stars()
+	before = _snapshot(session)
+	verify.call(progress.replay_suggestion() == {"level_id":Levels.COUNT,"reason":"complete"} and _snapshot(session) == before, "Čajovna doporučení: 30 hvězd a vybrané odměny zachovají opakování desítky bez nového stavu či odměny")
 
 
 static func _test_load(verify: Callable, catalog: Dictionary, source: GameSession) -> void:

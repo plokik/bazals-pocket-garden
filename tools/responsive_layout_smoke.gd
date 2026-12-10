@@ -261,6 +261,7 @@ func _run_case(instance, viewport: SubViewport, test_case: Dictionary, output_di
 		failure = _validate_phase154_measurement(instance, str(test_case.id))
 	if failure.is_empty() and capture_phase155_herbarium:
 		instance._set_herbarium_open(true)
+		instance._open_herbarium_collection()
 		instance._refresh_herbarium()
 		await _settle_frames(3)
 		failure = _validate_phase155_herbarium(instance, str(test_case.id))
@@ -494,23 +495,25 @@ func _validate_phase155_herbarium(instance, case_id: String) -> String:
 		return "%s lost the vertical-only Phase 155 herbarium scroll." % case_id
 	if instance.herbarium_cards.size() != 11:
 		return "%s did not preserve all eleven dynamic herbarium species." % case_id
+	if instance.herbarium_species_tiles.size() != instance.herbarium_cards.size():
+		return "%s does not link each herbarium tile to a species page." % case_id
 	var scroll_bar: VScrollBar = instance.herbarium_scroll.get_v_scroll_bar()
 	if scroll_bar == null or scroll_bar.max_value <= scroll_bar.page:
 		return "%s has no usable vertical overflow for eleven herbarium pages." % case_id
 	var scroll_rect: Rect2 = instance.herbarium_scroll.get_global_rect()
 	var basil_card := instance.herbarium_cards.get("basil_genovese", {}) as Dictionary
 	var basil_panel := basil_card.get("panel") as PanelContainer
-	var basil_icon := basil_card.get("icon") as TextureRect
-	var basil_icon_frame := basil_icon.get_parent() as Control if basil_icon != null else null
+	var basil_tile := instance.herbarium_species_tiles.get("basil_genovese", {}) as Dictionary
+	var basil_button := basil_tile.get("button") as Button
 	if basil_panel == null \
 			or basil_panel.get_meta("phase155_component", "") != "painted_dynamic_species_page_v1" \
-			or basil_panel.get_global_rect().position.x < scroll_rect.position.x - 1.0 \
-			or basil_panel.get_global_rect().end.x > scroll_rect.end.x + 1.0 \
-			or basil_icon == null \
-			or basil_icon_frame == null \
-			or basil_icon_frame.custom_minimum_size.x < 118.0 \
-			or basil_icon_frame.custom_minimum_size.y < 150.0:
-		return "%s compressed, overflowed or detached the painted basil herbarium page." % case_id
+			or basil_panel.is_visible_in_tree() \
+			or basil_button == null \
+			or not basil_button.is_visible_in_tree() \
+			or basil_button.size.y < 56.0 \
+			or basil_button.get_global_rect().position.x < scroll_rect.position.x - 1.0 \
+			or basil_button.get_global_rect().end.x > scroll_rect.end.x + 1.0:
+		return "%s compressed or overflowed the painted basil tile or revealed details on the overview." % case_id
 	var replay := instance.herbarium_replay_from_garden_handover_button as Button
 	var close_hitbox := _find_component(instance.herbarium_modal, "painted_herbarium_close_hitbox_phase155_v1") as Button
 	var bottom_close := _find_component(instance.herbarium_modal, "painted_herbarium_bottom_close_phase155_v1") as Button

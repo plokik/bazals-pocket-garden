@@ -163,8 +163,8 @@ func _draw_wallpaper(viewport_size: Vector2, palette: Dictionary) -> void:
 
 
 func _draw_title(viewport_size: Vector2, palette: Dictionary) -> void:
-	draw_string(FontExtraBold, Vector2(0.0, 103.0), "MŮJ POKOJ", HORIZONTAL_ALIGNMENT_CENTER, viewport_size.x, 22, palette.ink)
-	draw_string(FontSemiBold, Vector2(0.0, 123.0), "Vlastní prostor pro vzhled a pokojové rostliny", HORIZONTAL_ALIGNMENT_CENTER, viewport_size.x, 10, palette.ink)
+	draw_string(FontExtraBold, Vector2(0.0, 103.0), GameLocale.text("MŮJ POKOJ"), HORIZONTAL_ALIGNMENT_CENTER, viewport_size.x, 22, palette.ink)
+	draw_string(FontSemiBold, Vector2(0.0, 123.0), GameLocale.text("Vlastní prostor pro vzhled a pokojové rostliny"), HORIZONTAL_ALIGNMENT_CENTER, viewport_size.x, 10, palette.ink)
 
 
 func _draw_window(rect: Rect2, palette: Dictionary) -> void:
@@ -209,7 +209,7 @@ func _draw_decoration_slots(viewport_size: Vector2, palette: Dictionary) -> void
 			_draw_empty_decoration_slot(center, palette)
 		else:
 			_draw_decoration_item(decoration_id, center, palette)
-	draw_string(FontExtraBold, Vector2(0.0, viewport_size.y - 20.0), "KLEPNI NA MÍSTO A VYBER DEKORACI", HORIZONTAL_ALIGNMENT_CENTER, viewport_size.x, 10, palette.ink)
+	draw_string(FontExtraBold, Vector2(0.0, viewport_size.y - 20.0), GameLocale.text("KLEPNI NA MÍSTO A VYBER DEKORACI"), HORIZONTAL_ALIGNMENT_CENTER, viewport_size.x, 10, palette.ink)
 
 
 func _decoration_slot_centers(viewport_size: Vector2) -> PackedVector2Array:

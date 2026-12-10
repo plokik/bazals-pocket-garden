@@ -31,7 +31,7 @@ static func _geometry(buttons: Array, safe: Rect2, check: Callable, label: Strin
 			var scale := button.get_global_transform_with_canvas().get_scale().x
 			var style := button.get_theme_stylebox("normal")
 			var width := button.size.x-style.get_content_margin(SIDE_LEFT)-style.get_content_margin(SIDE_RIGHT)
-			for line: String in button.text.split("\n"):
+			for line: String in GameLocale.text(button.text).split("\n"):
 				readable = readable and font_size*scale >= 10.9 and Bold.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x <= width + .5
 	check.call(in_bounds and large,label+": skutečné základní ovládací prvky mají nejméně48 a zůstávají uvnitř bezpečné plochy")
 	check.call(separate,label+": viditelné základní ovládací prvky se nepřekrývají")
@@ -61,7 +61,46 @@ static func _tap(tree: SceneTree, viewport: SubViewport, button: Button) -> void
 	await _frames(tree)
 
 
+static func _replay_controls(tree: SceneTree, check: Callable, game: Control, safe: Rect2, label: String) -> void:
+	var hub: Control = game.teahouse_hub
+	var progress = game.session.teahouse_progress
+	var original: Dictionary = progress.to_dict()
+	var selected: int = hub.selected
+	var stars: Array[int] = []
+	stars.resize(10)
+	stars.fill(3)
+	stars[2] = 1
+	var rewards: Array[bool] = []
+	rewards.resize(10)
+	rewards.fill(true)
+	progress.load_data({"best_stars":stars,"reward_claimed":rewards})
+	for reason in ["stars","reward","complete"]:
+		if reason == "reward": progress.reward_claimed[5] = false
+		elif reason == "complete":
+			progress.reward_claimed[5] = true
+			progress.best_stars[2] = 3
+		var before := InputFlow._snapshot(game.session)
+		hub.rebuild()
+		await _frames(tree)
+		_geometry(_hub_buttons(hub),safe,check,label+" replay "+reason)
+		var caption: String = {"stars":"HVĚZDY","reward":"ODMĚNA","complete":"ZNOVU"}[reason]
+		var button_rect := _rect(hub.buttons.play)
+		check.call(hub.buttons.play.text == caption and safe.grow(.75).encloses(button_rect) and not hub.map_input_global_rect().intersects(button_rect),label+": doporučení "+reason+" má vlastní čitelnou akci mimo dotykové terče mapy")
+		check.call(hub.selected == selected and InputFlow._snapshot(game.session) == before,label+": refresh doporučení "+reason+" nemění ruční výběr ani profil")
+	progress.load_data(original)
+	hub.rebuild()
+	await _frames(tree)
+
+
 static func run(tree: SceneTree, check: Callable) -> void:
+	var previous_language := GameLocale.language
+	for language in ["cs","en"]:
+		GameLocale.set_language(language,false)
+		await _run_language(tree,check)
+	GameLocale.set_language(previous_language,false)
+
+
+static func _run_language(tree: SceneTree, check: Callable) -> void:
 	var saved_files := InputFlow._files()
 	var save_state := [SaveManager.last_load_status,SaveManager.last_load_message,SaveManager.writes_blocked,SaveManager.last_successful_save_unix,SaveManager.last_save_error_message,SaveManager.last_load_offline_seconds_applied]
 	SaveManager.writes_blocked = false
@@ -94,17 +133,30 @@ static func run(tree: SceneTree, check: Callable) -> void:
 		game._open_teahouse()
 		await _frames(tree,8)
 		var hub: Control = game.teahouse_hub
-		var label := "Čajovna ovládání %s" % canvas
+		var label := "Čajovna ovládání %s %s" % [GameLocale.language,canvas]
+		var backdrop: Control = hub.backdrop
+		var backdrop_id := backdrop.get_instance_id()
+		check.call(backdrop.get_parent() == game and backdrop.is_visible_in_tree() and backdrop.position == Vector2.ZERO and backdrop.size == Vector2(canvas) and backdrop.painting_rect().grow(.01).encloses(Rect2(Vector2.ZERO,Vector2(canvas))) and backdrop.mouse_filter == Control.MOUSE_FILTER_IGNORE and hub.shield.mouse_filter == Control.MOUSE_FILTER_STOP and hub.shield.color.a == 0.0 and backdrop.get_index() < game.player_room_view.get_index() and backdrop.get_index() < hub.get_index(),label+": malované pozadí vyplňuje celý displej pod živým ovládáním a průhledný shield dál zachytí volnou plochu")
 		_geometry(_hub_buttons(hub),safe,check,label+" mapa")
 		check.call(hub.buttons.play.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR and hub.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS,label+": malované tlačítko nepřebírá atlasové mipmapy, mapa si zachová své filtrování")
 		var actual_wallet: Dictionary = {}
 		for entry in hub.review_drawn_text:
 			if str(entry.text) == hub.wallet_display_text: actual_wallet = entry
 		check.call(not actual_wallet.is_empty() and bool(actual_wallet.get("fits",false)) and hub.wallet_display_font_size*hub.scene_ratio >= 9.9 and hub.wallet_hover.tooltip_text == "999999 mincí" and game.session.coins == 999999,label+": velká peněženka je čitelná a přesný počet zůstává v tooltipu i modelu")
+		await _replay_controls(tree,check,game,safe,label)
 		await _tap(tree,viewport,hub.buttons.workshop)
 		check.call(hub.page == "workshop",label+": skutečný dotyk přepne do dílny")
+		check.call(hub.backdrop.get_instance_id() == backdrop_id and backdrop.page == "workshop" and game.player_room_view.self_modulate == Color.WHITE and game.player_room_view.material == null and hub.material is CanvasItemMaterial,label+": dílna používá stejné pozadí bez review shaderu nebo skrytí kresby alfa trikem")
+		var original_theme: String = game.player_room_view.selected_theme_id
+		var before_theme := InputFlow._snapshot(game.session)
+		game.player_room_view.set_cosmetic_theme("lagoon")
+		await _frames(tree)
+		check.call(backdrop.theme_tint == game.player_room_view._palette_for_theme("lagoon").tint and InputFlow._snapshot(game.session) == before_theme,label+": změna tématu překreslí nové pozadí bez zápisu nebo změny uloženého profilu")
+		game.player_room_view.set_cosmetic_theme(original_theme)
+		await _frames(tree)
 		_geometry(_hub_buttons(hub),safe,check,label+" dílna")
 		await _tap(tree,viewport,hub.buttons.map)
+		check.call(backdrop.page == "map" and backdrop.theme_tint.a == 0.0,label+": návrat na mapu obnoví její vlastní malbu bez tónování dílny")
 		await _tap(tree,viewport,hub.buttons.quest)
 		_geometry(_hub_buttons(hub),safe,check,label+" úkol")
 		await _tap(tree,viewport,hub.buttons["return"])
@@ -113,7 +165,11 @@ static func run(tree: SceneTree, check: Callable) -> void:
 		fixture.teahouse_progress.best_stars[0] = 1
 		var seed_count := fixture.get_seed_count("melissa_officinalis")
 		fixture.set_seed_count("melissa_officinalis",fixture.MAX_SEEDS_PER_SPECIES)
+		hub.reveal_map_level(1)
+		await _frames(tree)
 		await _tap(tree,viewport,hub.buttons.level_1)
+		check.call(hub.overlay == "level" and hub.buttons.has("claim"),label+": dotyk posunuté značky otevře čekající odměnu")
+		if not hub.buttons.has("claim"): return
 		_geometry(_hub_buttons(hub),safe,check,label+" čekající odměna")
 		await _tap(tree,viewport,hub.buttons.claim)
 		check.call(not hub.notice.is_empty() and fixture.teahouse_progress.reward_pending(1) and fixture.coins == 999999,label+": skutečný neúspěšný pokus ponechá odměnu i mince a zobrazí zprávu")
@@ -182,6 +238,14 @@ static func run(tree: SceneTree, check: Callable) -> void:
 		check.call(not game.teahouse_open and hub.active and hub.page == "map",label+": skutečné ZPĚT vrátí zachovanou mapu")
 		await _tap(tree,viewport,hub.buttons.back)
 		check.call(not hub.active and game.garden_location_id == "rack",label+": návrat ze skutečného hubu otevře stojan")
+		check.call(not backdrop.visible,label+": návrat k rostlinám skryje i pozadí čajovny")
+		game._open_teahouse()
+		await _frames(tree)
+		check.call(hub.backdrop.get_instance_id() == backdrop_id and backdrop.is_visible_in_tree(),label+": opakované otevření znovu použije jedinou instanci pozadí")
+		game._open_plant_detail(0)
+		await _frames(tree)
+		check.call(not hub.active and not backdrop.visible and game.plant_detail_panel.visible,label+": přímý přechod do detailu rostliny nenechá namalované pozadí přes detail")
+		game._open_rack_location()
 	viewport.queue_free()
 	await _frames(tree)
 	InputFlow._restore_files(saved_files)

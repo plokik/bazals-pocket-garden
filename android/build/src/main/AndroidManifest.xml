@@ -36,9 +36,13 @@
         android:enableOnBackInvokedCallback="false"
         android:requestLegacyExternalStorage="false"
         tools:ignore="GoogleAppIndexingWarning" >
-        <!-- Official Google sample app ID. No production ad serving. -->
+        <!-- Values come from the build variant; debug is always the Google sample. -->
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="${bazalAdMobAppId}" />
+        <meta-data android:name="com.howtogrow.ads.MODE"
+            android:value="${bazalAdsMode}" />
+        <meta-data android:name="com.howtogrow.ads.REWARDED_UNIT_ID"
+            android:value="${bazalRewardedUnitId}" />
         <profileable
             android:shell="true"
             android:enabled="true"

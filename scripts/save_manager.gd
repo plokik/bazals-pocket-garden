@@ -378,6 +378,10 @@ static func discard_unreadable_save_for_new_game() -> bool:
 	for path in [SAVE_PATH, BACKUP_PATH, TEMP_PATH]:
 		if FileAccess.file_exists(path):
 			ok = DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK and ok
+	# A denied removal is still an unresolved recovery. Keep the surviving data
+	# protected from the next autosave and retain the original load status.
+	if not ok:
+		return false
 	writes_blocked = false
 	last_save_error_message = ""
 	last_load_offline_seconds_applied = 0.0

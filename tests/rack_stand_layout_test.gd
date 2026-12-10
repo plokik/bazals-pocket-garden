@@ -39,13 +39,13 @@ static func run(suite: SceneTree) -> void:
 	var locked_bounds := _alpha_bounds(locked_image)
 	var locked_contact := Phase170._measure_source_footprint(locked_image) if locked_image != null else {}
 	suite._check(
-		samples.size() == 67 and silhouettes.size() == 67
+		samples.size() == 73 and silhouettes.size() == 73
 		and light_bounds == Rect2(7, 7, 94, 35) and locked_bounds == Rect2(6, 7, 124, 153)
 		and Phase170._array_vector(locked_contact.get("contact", [])) == Vector2(68, 160)
 		and Stand.LOCKED_CONTACT == Vector2(68, 160) and Stand.LOCKED_CANVAS == Vector2(137, 166),
-		"Phase171 nezávisle změří horní alfa siluety všech 67 PNG, viditelnou lampu y7..42 (exclusive) a původní locked kontakt (68,160)"
+		"Phase171 nezávisle změří horní alfa siluety všech 73 PNG, viditelnou lampu y7..42 (exclusive) a původní locked kontakt (68,160)"
 	)
-	if samples.size() != 67 or silhouettes.size() != 67 or not light_bounds.has_area():
+	if samples.size() != 73 or silhouettes.size() != 73 or not light_bounds.has_area():
 		return
 	var rack := Rack.new()
 	rack.size = VIEWPORTS[0]
@@ -203,8 +203,8 @@ static func _test_all_silhouettes(suite: SceneTree, rack: Rack, samples: Array, 
 					if alpha_rect.intersects(visible_light):
 						lights_clear = false
 						Phase170._append_error(errors, "%s %dx%d slot%d lamp%d" % [sample.path, viewport.x, viewport.y, index, column])
-	suite._check(count == 1340 and contact_valid and sides_valid, "Phase171 všech 67 PNG × 2 viewporty × 10 slotů dosedá na skutečnou přední desku a zůstává mezi bočními sloupky: %s" % "; ".join(surface_errors))
-	suite._check(count == 1340 and lights_clear, "Phase171 skutečná alfa>127 silueta žádné z 1340 rostlin nekoliduje s viditelnou alfa lamp, nikoli pouze s prázdným canvasem: %s" % "; ".join(errors))
+	suite._check(count == 1460 and contact_valid and sides_valid, "Phase171 všech 73 PNG × 2 viewporty × 10 slotů dosedá na skutečnou přední desku a zůstává mezi bočními sloupky: %s" % "; ".join(surface_errors))
+	suite._check(count == 1460 and lights_clear, "Phase171 skutečná alfa>127 silueta žádné z 1460 rostlin nekoliduje s viditelnou alfa lamp, nikoli pouze s prázdným canvasem: %s" % "; ".join(errors))
 
 
 static func _test_label_typography(suite: SceneTree, rack: Rack, catalog: Dictionary) -> void:
@@ -212,7 +212,7 @@ static func _test_label_typography(suite: SceneTree, rack: Rack, catalog: Dictio
 	for definition: Dictionary in catalog.values():
 		names.append(PlantSimulation.new(definition).get_short_name().to_upper())
 	names.append_array(["PŘIDAT", "VE SKLADU", "ÚROVEŇ 10"])
-	var valid := names.size() == 14
+	var valid := names.size() == 15
 	var count := 0
 	var errors: Array[String] = []
 	for viewport: Vector2 in VIEWPORTS:
@@ -239,7 +239,7 @@ static func _test_label_typography(suite: SceneTree, rack: Rack, catalog: Dictio
 				valid = valid and fits
 				if not fits:
 					Phase170._append_error(errors, "%s %dx%d font=%d ascent=%.2f height=%.2f width=%.2f text=%s badge=%s" % [text, viewport.x, viewport.y, font_size, ascent, height, width, text_rect, badge])
-	suite._check(valid and count == 280, "Phase171 všech 11 názvů včetně MAJORÁNKY a EMPTY/sklad/locked textů má měřený font-fit uvnitř čela a mimo skutečný status: %s" % "; ".join(errors))
+	suite._check(valid and count == 300, "Phase171 všech 12 názvů včetně MAJORÁNKY a EMPTY/sklad/locked textů má měřený font-fit uvnitř čela a mimo skutečný status: %s" % "; ".join(errors))
 
 
 static func _test_mixed_states(suite: SceneTree, rack: Rack, catalog: Dictionary, silhouettes: Dictionary, locked_bounds: Rect2, light_bounds: Rect2) -> void:

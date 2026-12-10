@@ -8,6 +8,7 @@ const TEST_REMINDER_DELAY_SECONDS := 20.0
 var backend: Variant
 var platform_name := ""
 var last_result: Dictionary = {}
+var native_backend := false
 
 
 func _init(backend_override: Variant = null, platform_override := "") -> void:
@@ -17,6 +18,12 @@ func _init(backend_override: Variant = null, platform_override := "") -> void:
 		var wrapper := Engine.get_singleton("JavaClassWrapper")
 		if wrapper != null:
 			backend = wrapper.wrap(ANDROID_BRIDGE_CLASS)
+			native_backend = backend != null
+
+
+func _sync_notification_language() -> void:
+	if native_backend:
+		backend.setLanguage(GameLocale.language)
 
 
 func is_system_available() -> bool:
@@ -65,7 +72,8 @@ func schedule_test_reminder(now_unix: float = -1.0) -> Dictionary:
 	var trigger_millis := roundi((current_unix + TEST_REMINDER_DELAY_SECONDS) * 1000.0)
 	var title := "Bazal’s Pocket Garden · test upozornění"
 	var body := "Test funguje. Připomínky péče mohou dorazit i mimo hru."
-	var scheduled := bool(backend.scheduleReminder(trigger_millis, 1, title, body))
+	_sync_notification_language()
+	var scheduled := bool(backend.scheduleReminder(trigger_millis, 1, GameLocale.text(title), GameLocale.text(body)))
 	return _remember({
 		"state": "test_scheduled" if scheduled else "error",
 		"scheduled": scheduled,
@@ -101,7 +109,8 @@ func prepare_background_reminder(game_session: GameSession, now_unix: float = -1
 	var slot_number := slot_index + 1
 	var title := "Bazal’s Pocket Garden · kontrola péče"
 	var body := "Sklad · sklizeň %d · %s." % [slot_number - GameSession.MAX_PLANT_SLOTS, status] if slot_index >= GameSession.MAX_PLANT_SLOTS else "Květináč %d · %s." % [slot_number, status]
-	var scheduled := bool(backend.scheduleReminder(trigger_millis, slot_number, title, body))
+	_sync_notification_language()
+	var scheduled := bool(backend.scheduleReminder(trigger_millis, slot_number, GameLocale.text(title), GameLocale.text(body)))
 	return _remember({
 		"state": "scheduled" if scheduled else "error",
 		"scheduled": scheduled,

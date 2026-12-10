@@ -54,7 +54,7 @@ static func run(suite: SceneTree) -> void:
 				contact_stable = contact_stable and Samples._same_layout(geometry, view._detail_planter_geometry()) \
 					and is_zero_approx(view.canopy_vertical_offset(height * 0.8, height, target.size.y) * motion_scale)
 			state_unchanged = state_unchanged and sample.simulation.to_dict() == before
-	suite._check(count == 3850 and bounds_valid, "Animace listů: 55 stavů × 7 velikostí × 10 fází udrží celý pohyblivý vršek alespoň 1 px uvnitř detailu: %s" % "; ".join(errors))
+	suite._check(count == 4200 and bounds_valid, "Animace listů: 60 stavů × 7 velikostí × 10 fází udrží celý pohyblivý vršek alespoň 1 px uvnitř detailu: %s" % "; ".join(errors))
 	suite._check(contact_stable and state_unchanged, "Animace listů: omezení výšky nehýbe keramikou, podmiskou ani uložitelným stavem rostliny")
 	var parsley := Samples._simulation_for(Catalog.new().load_catalog()["petroselinum_crispum"], "harvest_ready")
 	view.set_simulation(parsley)

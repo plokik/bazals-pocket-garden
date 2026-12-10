@@ -12,6 +12,7 @@ const LEAFY_FLOURISH := preload("res://assets/ui/startup/leafy_flourish_user.png
 const LADYBUG_OVERLAY := preload("res://scripts/ui/startup_ladybug_overlay.gd")
 const CLOUD_DISSOLVE_SHADER := preload("res://assets/shaders/startup_cloud_dissolve.gdshader")
 const FONT_BOLD := preload("res://assets/fonts/Poppins-ExtraBold.ttf")
+const SceneLoader := preload("res://scripts/startup_scene_loader.gd")
 
 var elapsed := 0.0
 var displayed_progress := 0.0
@@ -31,46 +32,78 @@ var progress_bar: ProgressBar
 var frame_style: StyleBoxFlat
 var status_style: StyleBoxFlat
 var reduced_motion := false
+var language_button: Button
+var scene_loader := SceneLoader.new()
+var close_requested := false
+var previous_auto_accept_quit := true
 
 
 func _ready() -> void:
+	previous_auto_accept_quit = get_tree().auto_accept_quit
+	get_tree().auto_accept_quit = false
+	GameLocale.initialize(true)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	reduced_motion = _read_reduced_motion()
 	set_meta("component", "animated_cold_start_loading_v1")
 	set_meta("destination_scene", MAIN_SCENE)
 	_build_ui()
+	language_button = Button.new()
+	language_button.text = "Čeština / English"
+	language_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	language_button.add_theme_font_override("font", FONT_BOLD)
+	language_button.add_theme_font_size_override("font_size", 13)
+	language_button.add_theme_stylebox_override("normal", _panel_style(Color("#eff5d4"), Color("#6d824c"), 2, 12))
+	language_button.add_theme_color_override("font_color", Color("#284334"))
+	language_button.pressed.connect(func() -> void: GameLocale.set_language("en" if GameLocale.language == "cs" else "cs"))
+	add_child(language_button)
 	_layout_ui()
 	resized.connect(_layout_ui)
 	request_started_ms = Time.get_ticks_msec()
 	get_tree().root.set_meta("startup_request_ms", request_started_ms)
-	var request_error := ResourceLoader.load_threaded_request(MAIN_SCENE, "PackedScene")
+	var request_error := scene_loader.start(MAIN_SCENE)
 	if request_error != OK:
 		_show_load_error()
 	set_process(request_error == OK)
 
 
+func _exit_tree() -> void:
+	scene_loader.close()
+	get_tree().auto_accept_quit = previous_auto_accept_quit
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		# Keep the main loop alive while resource loading finishes: the worker
+		# may still need queued renderer/resource callbacks on this thread.
+		close_requested = true
+		if scene_loader.finished:
+			get_tree().quit()
+
+
 func _process(delta: float) -> void:
 	elapsed += delta
-	var progress: Array = []
-	var status := ResourceLoader.load_threaded_get_status(MAIN_SCENE, progress)
-	if status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+	scene_loader.poll()
+	load_complete = scene_loader.finished
+	if close_requested and load_complete:
+		get_tree().quit()
+		set_process(false)
+		return
+	if load_complete and scene_loader.scene == null:
 		_show_load_error()
 		set_process(false)
 		return
-	load_complete = status == ResourceLoader.THREAD_LOAD_LOADED
 	if load_complete and not load_time_logged:
 		load_time_logged = true
 		if OS.is_debug_build():
 			print("STARTUP_THREADED_LOAD_MS=%d" % (Time.get_ticks_msec() - request_started_ms))
-	var actual_progress := float(progress[0]) if not progress.is_empty() else 0.0
-	# Godot may report zero until the whole scene is loaded. Keep the bar moving
-	# during that wait, but reserve the final segment for confirmed completion.
+	# Keep the existing waiting animation moving; only a joined, valid scene
+	# may complete the bar. This is a visual cue, not an estimated percentage.
 	var waiting_progress := minf(elapsed * 0.16, 0.82)
-	var target_progress := 1.0 if load_complete else minf(maxf(actual_progress, waiting_progress), 0.90)
+	var target_progress := 1.0 if load_complete else waiting_progress
 	target_progress = maxf(target_progress, displayed_progress)
 	displayed_progress = move_toward(displayed_progress, target_progress, delta * (2.4 if load_complete else 0.42))
 	progress_bar.value = displayed_progress * 100.0
-	status_label.text = "DOKONČUJEME POKOJ..." if load_complete and displayed_progress < 0.995 else ("ZAHRADA JE PŘIPRAVENÁ" if load_complete else "PROBOUZÍME ZAHRADU%s" % ".".repeat(int(elapsed * 3.0) % 4))
+	status_label.text = "DOKONČUJEME ZAHRADU..." if load_complete and displayed_progress < 0.995 else ("ZAHRADA JE PŘIPRAVENÁ" if load_complete else "PROBOUZÍME ZAHRADU%s" % ".".repeat(int(elapsed * 3.0) % 4))
 	var motion_time := 0.0 if reduced_motion else elapsed
 	var growth := 1.0 if reduced_motion else clampf(elapsed / MIN_VISIBLE_SECONDS, 0.0, 1.0)
 	art.scale = Vector2.ONE * (0.76 + 0.24 * _ease_out(growth))
@@ -84,9 +117,9 @@ func _process(delta: float) -> void:
 	ladybugs.set("elapsed", motion_time)
 	ladybugs.queue_redraw()
 	queue_redraw()
-	if load_complete and displayed_progress >= 0.995 and elapsed >= MIN_VISIBLE_SECONDS and not changing_scene:
+	if load_complete and displayed_progress >= 0.995 and elapsed >= MIN_VISIBLE_SECONDS and not changing_scene and not close_requested:
 		changing_scene = true
-		var packed := ResourceLoader.load_threaded_get(MAIN_SCENE) as PackedScene
+		var packed: PackedScene = scene_loader.scene
 		if packed == null:
 			_show_load_error()
 			return
@@ -112,7 +145,7 @@ func _begin_cloud_transition(packed: PackedScene) -> void:
 	if not reduced_motion:
 		veil.material = cloud_material
 	tree.root.add_child(cloud_layer)
-	tree.root.set_meta("startup_open_player_room", true)
+	tree.root.set_meta("startup_open_rack", true)
 	tree.change_scene_to_packed(packed)
 	var transition := tree.create_tween()
 	if reduced_motion:
@@ -260,6 +293,9 @@ func _layout_ui() -> void:
 		return
 	var safe_width := minf(size.x - 24.0, 408.0)
 	var left := (size.x - safe_width) * 0.5
+	if language_button != null:
+		language_button.position = Vector2((size.x - 180.0) * 0.5, 24.0)
+		language_button.size = Vector2(180, 48)
 	var content_width := safe_width - 38.0
 	var content_left := left + 19.0
 	var art_size := minf(safe_width - 20.0, size.y * 0.44)

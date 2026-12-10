@@ -128,11 +128,11 @@ func _draw_branch_tag(rect: Rect2, text: String, color: Color) -> void:
 	tag_style.shadow_offset = Vector2(0.0, 1.0)
 	draw_style_box(tag_style, rect)
 	var font_size := 7
-	var text_size := FontExtraBold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var text_size := FontExtraBold.get_string_size(GameLocale.text(text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 	var baseline := PaintedDetailArt.centered_text_baseline(FontExtraBold, font_size, rect)
 	baseline.x = rect.position.x + (rect.size.x - text_size.x) * 0.5
 	baseline.y -= 1.0
-	draw_string(FontExtraBold, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, color)
+	draw_string(FontExtraBold, baseline, GameLocale.text(text), HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, color)
 
 
 func _vine_points(from: Vector2, to: Vector2) -> PackedVector2Array:

@@ -34,7 +34,7 @@ static func run(suite: SceneTree) -> void:
 	var catalog := Catalog.new().load_catalog()
 	var samples := Phase170._build_samples(catalog)
 	var sources := _measure_sources(suite, samples)
-	if samples.size() != 67 or sources.size() != 67:
+	if samples.size() != 73 or sources.size() != 73:
 		return
 	var detail := Detail.new()
 	detail.size = AREAS[0]
@@ -84,7 +84,7 @@ static func _test_paint_and_shared_assets(suite: SceneTree) -> void:
 
 static func _measure_sources(suite: SceneTree, samples: Array) -> Dictionary:
 	var sources := {}
-	var valid := samples.size() == 67
+	var valid := samples.size() == 73
 	for sample: Dictionary in samples:
 		var path := str(sample.path)
 		var image := Phase170._runtime_image(path)
@@ -104,7 +104,7 @@ static func _measure_sources(suite: SceneTree, samples: Array) -> Dictionary:
 			and Phase170._footprints_match(footprint, declared) \
 			and FileAccess.get_sha256(path).to_lower() == str(declared.get("source_sha256", "")).to_lower()
 		sources[path] = {"footprint": footprint, "alpha_bounds": alpha_bounds}
-	suite._check(valid and sources.size() == 67, "Phase172 nezávisle změří kontakt a nenulovou alfa siluetu všech 67 importovaných canvasů, včetně schválených oprav a paddingu levandule")
+	suite._check(valid and sources.size() == 73, "Phase172 nezávisle změří kontakt a nenulovou alfa siluetu všech 73 importovaných canvasů, včetně schválených oprav a paddingu levandule")
 	return sources
 
 
@@ -138,8 +138,8 @@ static func _test_layout_matrix(suite: SceneTree, detail: Detail, samples: Array
 				if not frame_valid:
 					Phase170._append_error(animation_errors, "%s %s %s" % [path.get_file(), area, frame.id])
 			domain_unchanged = domain_unchanged and plant.to_dict() == domain_before
-	suite._check(count == 3752 and geometries_valid, "Phase172 67 PNG × 7 velikostí používá přesnou měřenou geometrii, plný izotropní fit a celou podmisku uvnitř parapetu bez alfa clippingu: %s" % "; ".join(errors))
-	suite._check(count == 3752 and stable, "Phase172 všech 3752 idle/action/pause/reduced-motion kombinací zachová stejný kontakt, keramiku i podmisku: %s" % "; ".join(animation_errors))
+	suite._check(count == 4088 and geometries_valid, "Phase172 73 PNG × 7 velikostí používá přesnou měřenou geometrii, plný izotropní fit a celou podmisku uvnitř parapetu bez alfa clippingu: %s" % "; ".join(errors))
+	suite._check(count == 4088 and stable, "Phase172 všech 4088 idle/action/pause/reduced-motion kombinací zachová stejný kontakt, keramiku i podmisku: %s" % "; ".join(animation_errors))
 	suite._check(domain_unchanged, "Phase172 měření, změna viewportu a osm animačních stavů nemění uložitelný herní stav žádného druhu")
 
 
@@ -241,9 +241,9 @@ static func _test_empty_crisis_and_storage_routes(suite: SceneTree, detail: Deta
 				var path := str(definition.stage_textures.sick)
 				crisis_valid = crisis_valid and _texture_path(geometry) == path \
 					and Phase170._same_layout(geometry, _expected_layout(sources[path].footprint, area))
-	suite._check(empty_valid and empty_count == 77, "Phase172 null nekreslí keramiku a EMPTY všech 11 druhů × 7 velikostí explicitně používá původní empty PNG, nikoli sprout fallback")
-	suite._check(crisis_valid and crisis_count == 154, "Phase172 wilt i DEAD všech druhů zachovají přednostní sick PNG a stejně pevný kontakt bez naklánění nebo smrštění celého květináče")
-	suite._check(storage_valid and storage_count == 308, "Phase172 všech 308 HARVESTED/DRYING/DRY/PACKAGED případů zůstane v samostatné skladové kresbě bez plant/saucer geometrie a změny simulace")
+	suite._check(empty_valid and empty_count == 84, "Phase172 null nekreslí keramiku a EMPTY všech 12 druhů × 7 velikostí explicitně používá původní empty PNG, nikoli sprout fallback")
+	suite._check(crisis_valid and crisis_count == 168, "Phase172 wilt i DEAD všech druhů zachovají přednostní sick PNG a stejně pevný kontakt bez naklánění nebo smrštění celého květináče")
+	suite._check(storage_valid and storage_count == 336, "Phase172 všech 336 HARVESTED/DRYING/DRY/PACKAGED případů zůstane v samostatné skladové kresbě bez plant/saucer geometrie a změny simulace")
 
 
 static func _test_runtime_boundary(suite: SceneTree, detail: Detail) -> void:

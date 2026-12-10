@@ -291,7 +291,7 @@ func _hand_text_rect(control: Control) -> Rect2:
 	var rect := _local_rect(control)
 	var font := control.get_theme_font("font")
 	var font_size := control.get_theme_font_size("font_size")
-	var text_size := font.get_multiline_string_size(control.text, HORIZONTAL_ALIGNMENT_LEFT, control.size.x, font_size)
+	var text_size := font.get_multiline_string_size(GameLocale.text(control.text), HORIZONTAL_ALIGNMENT_LEFT, control.size.x, font_size)
 	text_size = text_size.min(control.size)*(rect.size/control.size)
 	var horizontal: int = control.horizontal_alignment if control is Label else control.alignment
 	var vertical: int = control.vertical_alignment if control is Label else VERTICAL_ALIGNMENT_CENTER
@@ -317,6 +317,12 @@ func resolve() -> Dictionary:
 		return _state("nav:"+step, "Podívej se do měření" if screen == 3 else ("Úroda patří do skladu" if screen == 1 else "Zpátky k bazalce"), "Klepni na zvýrazněnou záložku dole.", game.nav_buttons[screen])
 	if screen == 0:
 		if game.garden_location_id != "rack":
+			# The embedded workshop hides the old room back button. Follow the
+			# visible teahouse control used by a real fresh startup instead.
+			if game.garden_location_id == "player_room" and is_instance_valid(game.teahouse_hub) and game.teahouse_hub.active:
+				var hub_back: Control = game.teahouse_hub.buttons.get("back")
+				if is_instance_valid(hub_back):
+					return _state("rack:"+step, "Začneme ve stojanu", "Vrať se šipkou vlevo nahoře ke květináčům.", hub_back)
 			var back: Control = game.player_room_view.back_button if game.garden_location_id == "player_room" else (game.greenhouse_entrance_view.back_button if game.garden_location_id == "greenhouse_exterior" else game.greenhouse_preview_view.back_button)
 			return _state("rack:"+step, "Začneme ve stojanu", "Tady je místo pro tvoji první bazalku. Klepni na STOJAN.", back)
 		if not game.plant_detail_panel.visible:

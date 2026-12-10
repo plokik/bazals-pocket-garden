@@ -274,7 +274,11 @@ static func _main_flow(tree: SceneTree, check: Callable) -> void:
 	game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	check.call(not game.grower_leaderboard_panel.visible and game.level_progression_open,"Žebříček integrace: dvě bezprostřední systémové Back notifikace zavřou pouze podřízený žebříček")
-	await tree.create_timer(.18).timeout
+	# Match the monotonic clock used by the Back guard. A SceneTreeTimer can
+	# consume the current frame's delta, including time before it was created.
+	var resume_at_msec := Time.get_ticks_msec() + 180
+	while Time.get_ticks_msec() < resume_at_msec:
+		await tree.process_frame
 	game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	check.call(not game.level_progression_open,"Žebříček integrace: další systémový Back po ochranném intervalu zavře rodiče")
 	game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)

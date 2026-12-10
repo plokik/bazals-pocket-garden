@@ -26,6 +26,10 @@ const DailyChallengeVisualScene := preload("res://scripts/ui/daily_challenge_vis
 const BotanicalPackPresenterScene := preload("res://scripts/ui/botanical_pack_presenter.gd")
 const SeedSelectorPresenterScene := preload("res://scripts/ui/seed_selector_presenter.gd")
 const HerbariumPresenterScene := preload("res://scripts/ui/herbarium_presenter.gd")
+const HERBARIUM_COLLECTION_HEADER_HEIGHT := 124.0
+const HERBARIUM_HEADER_HEIGHT := 80.0
+
+enum HerbariumPage { WELCOME, COLLECTION, SPECIES }
 const MeasurementPresenterScene := preload("res://scripts/ui/measurement_presenter.gd")
 const MEASUREMENT_REFRESH_INTERVAL := 1.0
 const StorageInventoryPresenterScene := preload("res://scripts/ui/storage_inventory_presenter.gd")
@@ -273,6 +277,16 @@ var grower_leaderboard_panel: Control
 var grower_leaderboard_launcher: Button
 var mobile_back_guard_until_msec := 0
 var herbarium_scroll: ScrollContainer
+var herbarium_detail_scroll: ScrollContainer
+var herbarium_header: PanelContainer
+var herbarium_welcome: Control
+var herbarium_browse_button: Button
+var herbarium_page := HerbariumPage.WELCOME
+var herbarium_status_frame: Control
+var herbarium_footer: VBoxContainer
+var herbarium_footer_action: Button
+var herbarium_species_tiles: Dictionary = {}
+var herbarium_selected_species := ""
 var herbarium_backdrop: TextureRect
 var herbarium_collection_summary_label: Label
 var herbarium_mastery_summary_label: Label
@@ -622,9 +636,9 @@ func _ready() -> void:
 	_refresh_ui()
 	if OS.is_debug_build() and get_tree().root.has_meta("startup_request_ms"):
 		print("STARTUP_REFRESH_UI_MS=%d" % (Time.get_ticks_msec() - startup_refresh_started_ms))
-	if get_tree().root.has_meta("startup_open_player_room"):
-		get_tree().root.remove_meta("startup_open_player_room")
-		_open_player_room()
+	if get_tree().root.has_meta("startup_open_rack"):
+		get_tree().root.remove_meta("startup_open_rack")
+		_open_rack_location()
 		if OS.is_debug_build() and get_tree().root.has_meta("startup_request_ms"):
 			print("STARTUP_MAIN_READY_MS=%d" % (Time.get_ticks_msec() - int(get_tree().root.get_meta("startup_request_ms"))))
 		get_tree().root.remove_meta("startup_request_ms")
@@ -671,6 +685,8 @@ func _process(delta: float) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_localized_ui.call_deferred()
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		if plant_action_presenter != null:
 			plant_action_presenter.stop_lamp_transition()
@@ -773,7 +789,7 @@ func _consume_mobile_back_navigation() -> bool:
 		_close_seed_selector()
 		return true
 	if herbarium_open:
-		_close_herbarium()
+		_herbarium_footer_pressed()
 		return true
 	if botanical_pack_open:
 		_close_botanical_pack_to_daily()
@@ -1383,6 +1399,8 @@ func _build_garden_screen() -> Control:
 	room_guide.set_meta("presentation", "overlay")
 	plants_room_panel.add_child(room_guide)
 	rack_greenhouse_button = _build_rack_location_button("←  SKLENÍK", ComicUITheme.TEAL)
+	# A translated caption must fit the approved button, not widen its hit area.
+	rack_greenhouse_button.clip_text = true
 	rack_greenhouse_button.position = Vector2(10.0, 96.0)
 	rack_greenhouse_button.size = Vector2(124.0, 64.0)
 	rack_greenhouse_button.set_meta("component", "phase103_rack_greenhouse_arrow_v1")
@@ -2304,50 +2322,10 @@ func _build_herbarium_modal() -> Control:
 	page_frame.set_meta("component", "painted_herbarium_page_frame_phase155_v1")
 	page_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(page_frame)
-	var header_frame := PanelContainer.new()
-	_apply_hud_rect(header_frame, Rect2(0.065, 0.062, 0.87, 0.083))
-	header_frame.add_theme_stylebox_override("panel", PaintedDetailArt.box("sage", 4.0))
-	header_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.add_child(header_frame)
-	var collection_frame := PanelContainer.new()
-	_apply_hud_rect(collection_frame, Rect2(0.07, 0.155, 0.42, 0.078))
-	collection_frame.add_theme_stylebox_override("panel", PaintedDetailArt.box("cream", 4.0))
-	collection_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.add_child(collection_frame)
-	var mastery_frame := PanelContainer.new()
-	_apply_hud_rect(mastery_frame, Rect2(0.51, 0.155, 0.42, 0.078))
-	mastery_frame.add_theme_stylebox_override("panel", PaintedDetailArt.box("cream", 4.0))
-	mastery_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.add_child(mastery_frame)
-	var status_frame := PanelContainer.new()
-	_apply_hud_rect(status_frame, Rect2(0.07, 0.812, 0.86, 0.056))
-	status_frame.add_theme_stylebox_override("panel", PaintedDetailArt.box("cream", 4.0))
-	status_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.add_child(status_frame)
-	var title := Label.new()
-	title.text = "BYLINKOVÝ HERBÁŘ"
-	_apply_hud_rect(title, Rect2(0.18, 0.076, 0.61, 0.052))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	title.add_theme_font_override("font", FontExtraBold)
-	title.add_theme_font_size_override("font_size", 18)
-	title.add_theme_color_override("font_color", ComicUITheme.NAVY)
-	title.set_meta("component", "painted_herbarium_dynamic_title_phase155_v1")
-	overlay.add_child(title)
-	var title_icon := TextureRect.new()
-	_apply_hud_rect(title_icon, Rect2(0.098, 0.077, 0.075, 0.051))
-	title_icon.texture = PaintedDetailArt.texture("book")
-	title_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	title_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	title_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.add_child(title_icon)
 	var top_close := _action_button("×", _close_herbarium)
-	_apply_hud_rect(top_close, Rect2(0.805, 0.073, 0.105, 0.061))
-	top_close.offset_left = -14.0
-	top_close.offset_right = -14.0
-	top_close.offset_top = -4.0
-	top_close.offset_bottom = -4.0
 	top_close.custom_minimum_size = Vector2(58, 58)
+	top_close.size_flags_horizontal = Control.SIZE_SHRINK_END
+	top_close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top_close.set_meta("touch_target_min_height", 58)
 	top_close.set_meta("component", "painted_herbarium_close_hitbox_phase155_v1")
 	top_close.add_theme_font_override("font", FontExtraBold)
@@ -2365,7 +2343,6 @@ func _build_herbarium_modal() -> Control:
 	close_icon.show_behind_parent = true
 	close_icon.add_theme_stylebox_override("panel", PaintedDetailArt.box("teal", 4.0))
 	top_close.add_child(close_icon)
-	overlay.add_child(top_close)
 	herbarium_summary_label = Label.new()
 	_apply_hud_rect(herbarium_summary_label, Rect2(0.13, 0.145, 0.74, 0.076))
 	herbarium_summary_label.custom_minimum_size.y = 52
@@ -2380,16 +2357,72 @@ func _build_herbarium_modal() -> Control:
 	herbarium_summary_label.set_meta("component", "herbarium_summary_compatibility_data_v1")
 	overlay.add_child(herbarium_summary_label)
 	herbarium_collection_summary_label = _phase155_herbarium_summary_label()
-	_apply_hud_rect(herbarium_collection_summary_label, Rect2(0.09, 0.164, 0.38, 0.059))
 	herbarium_collection_summary_label.set_meta("component", "painted_herbarium_collection_summary_phase155_v1")
-	overlay.add_child(herbarium_collection_summary_label)
 	herbarium_mastery_summary_label = _phase155_herbarium_summary_label()
-	_apply_hud_rect(herbarium_mastery_summary_label, Rect2(0.53, 0.164, 0.38, 0.059))
 	herbarium_mastery_summary_label.set_meta("component", "painted_herbarium_mastery_summary_phase155_v1")
-	overlay.add_child(herbarium_mastery_summary_label)
+	herbarium_header = herbarium_presenter.build_header(top_close, herbarium_collection_summary_label, herbarium_mastery_summary_label)
+	_apply_hud_rect(herbarium_header, Rect2(0.065, 0.062, 0.87, 0.0))
+	overlay.add_child(herbarium_header)
+	herbarium_browse_button = _action_button("PROLISTOVAT BYLINKY", _open_herbarium_collection)
+	herbarium_welcome = herbarium_presenter.build_keeper_welcome(herbarium_browse_button)
+	_apply_hud_rect(herbarium_welcome, Rect2(0.075, 0.062, 0.85, 0.884))
+	herbarium_welcome.offset_top = HERBARIUM_HEADER_HEIGHT + 9.0
+	overlay.add_child(herbarium_welcome)
+
+	herbarium_scroll = ScrollContainer.new()
+	herbarium_scroll.hide()
+	herbarium_scroll.set_meta("component", "painted_herbarium_species_scroll_phase155_v1")
+	herbarium_scroll.set_meta("phase155_runtime_set", VisualDesignSystem.HERBARIUM_PHASE155_RUNTIME_SET_ID)
+	var index := _build_herbarium_scroll_content(overlay, herbarium_scroll, HERBARIUM_COLLECTION_HEADER_HEIGHT)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 9)
+	grid.add_theme_constant_override("v_separation", 9)
+	index.add_child(grid)
+
+	herbarium_detail_scroll = ScrollContainer.new()
+	herbarium_detail_scroll.hide()
+	var pages := _build_herbarium_scroll_content(overlay, herbarium_detail_scroll, HERBARIUM_HEADER_HEIGHT)
+	_layout_herbarium_header(false)
+	for species_id in session.get_collection_species_ids():
+		var tile := _action_button("", _open_herbarium_species.bind(species_id))
+		herbarium_species_tiles[species_id] = herbarium_presenter.build_species_tile(tile, _species_herbarium_texture(species_id))
+		grid.add_child(tile)
+		var page := _build_herbarium_card(species_id)
+		page.hide()
+		pages.add_child(page)
+	_configure_mobile_scroll(herbarium_scroll, index, "herbarium")
+	_configure_mobile_scroll(herbarium_detail_scroll, pages, "herbarium_species")
+
+	herbarium_footer = VBoxContainer.new()
+	_apply_hud_rect(herbarium_footer, Rect2(0.07, 0.946, 0.86, 0.0))
+	herbarium_footer.offset_top = -60.0
+	herbarium_footer.add_theme_constant_override("separation", 8)
+	herbarium_footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	herbarium_footer.hide()
+	overlay.add_child(herbarium_footer)
+	var status_frame := PanelContainer.new()
+	status_frame.custom_minimum_size.y = 48
+	status_frame.add_theme_stylebox_override("panel", PaintedDetailArt.box("cream", 7.0))
+	status_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_frame.hide()
+	herbarium_status_frame = status_frame
+	herbarium_footer.add_child(status_frame)
+	herbarium_status_label = Label.new()
+	herbarium_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	herbarium_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	herbarium_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	herbarium_status_label.add_theme_font_override("font", FontSemiBold)
+	herbarium_status_label.add_theme_font_size_override("font_size", 10)
+	herbarium_status_label.add_theme_color_override("font_color", ComicUITheme.NAVY)
+	herbarium_status_label.set_meta("component", "painted_herbarium_dynamic_status_phase155_v1")
+	status_frame.add_child(herbarium_status_label)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 9)
+	herbarium_footer.add_child(actions)
 	var replay_handover_button := _action_button("PŘEDÁNÍ ZAHRADY", _open_garden_handover_replay)
-	_apply_hud_rect(replay_handover_button, Rect2(0.09, 0.878, 0.39, 0.064))
 	replay_handover_button.custom_minimum_size.y = 60
+	replay_handover_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	replay_handover_button.set_meta("component", "herbarium_handover_replay_v1")
 	replay_handover_button.set_meta("phase155_component", "painted_handover_recess_action_v1")
 	replay_handover_button.set_meta("touch_target_min_height", 60)
@@ -2399,42 +2432,11 @@ func _build_herbarium_modal() -> Control:
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		replay_handover_button.add_theme_stylebox_override(state, PaintedDetailArt.box("teal", 4.0))
 	herbarium_replay_from_garden_handover_button = replay_handover_button
-	overlay.add_child(replay_handover_button)
-	herbarium_scroll = ScrollContainer.new()
-	_apply_hud_rect(herbarium_scroll, Rect2(0.075, 0.253, 0.85, 0.54))
-	herbarium_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	herbarium_scroll.set_meta("mobile_scroll", true)
-	herbarium_scroll.set_meta("component", "painted_herbarium_species_scroll_phase155_v1")
-	herbarium_scroll.set_meta("phase155_runtime_set", VisualDesignSystem.HERBARIUM_PHASE155_RUNTIME_SET_ID)
-	herbarium_scroll.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	herbarium_scroll.add_theme_stylebox_override("scroll", ComicUITheme.style_box(Color("#6f431e", 0.48), Color("#3a1d0b", 0.72), 1, 6))
-	herbarium_scroll.add_theme_stylebox_override("grabber", ComicUITheme.style_box(Color("#5d8b2f"), Color("#2f4d19"), 1, 6))
-	overlay.add_child(herbarium_scroll)
-	var list_inset := MarginContainer.new()
-	list_inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_inset.add_theme_constant_override("margin_right", 4)
-	herbarium_scroll.add_child(list_inset)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 9)
-	list_inset.add_child(list)
-	for species_id in session.get_collection_species_ids():
-		list.add_child(_build_herbarium_card(species_id))
-	_configure_mobile_scroll(herbarium_scroll, list, "herbarium")
-	herbarium_status_label = Label.new()
-	_apply_hud_rect(herbarium_status_label, Rect2(0.09, 0.815, 0.82, 0.05))
-	herbarium_status_label.custom_minimum_size.y = 40
-	herbarium_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	herbarium_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	herbarium_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	herbarium_status_label.add_theme_font_override("font", FontSemiBold)
-	herbarium_status_label.add_theme_font_size_override("font_size", 10)
-	herbarium_status_label.add_theme_color_override("font_color", ComicUITheme.NAVY)
-	herbarium_status_label.set_meta("component", "painted_herbarium_dynamic_status_phase155_v1")
-	overlay.add_child(herbarium_status_label)
-	var close_button := _action_button("ZAVŘÍT", _close_herbarium)
-	_apply_hud_rect(close_button, Rect2(0.52, 0.878, 0.39, 0.064))
+	actions.add_child(replay_handover_button)
+	var close_button := _action_button("ZAVŘÍT", _herbarium_footer_pressed)
+	herbarium_footer_action = close_button
 	close_button.custom_minimum_size.y = 60
+	close_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	close_button.set_meta("touch_target_min_height", 60)
 	close_button.set_meta("component", "painted_herbarium_bottom_close_phase155_v1")
 	close_button.add_theme_font_override("font", FontExtraBold)
@@ -2442,9 +2444,25 @@ func _build_herbarium_modal() -> Control:
 	close_button.add_theme_color_override("font_color", ComicUITheme.NAVY)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		close_button.add_theme_stylebox_override(state, PaintedDetailArt.box("sage", 4.0))
-	overlay.add_child(close_button)
+	actions.add_child(close_button)
 	herbarium_presenter.bind(herbarium_summary_label, herbarium_status_label, herbarium_cards, herbarium_collection_summary_label, herbarium_mastery_summary_label)
 	return overlay
+
+
+func _build_herbarium_scroll_content(parent: Control, scroll: ScrollContainer, header_height: float) -> VBoxContainer:
+	_apply_hud_rect(scroll, Rect2(0.075, 0.062, 0.85, 0.884))
+	scroll.offset_top = header_height + 9.0
+	scroll.offset_bottom = -68.0
+	scroll.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	parent.add_child(scroll)
+	var inset := MarginContainer.new()
+	inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inset.add_theme_constant_override("margin_right", 5)
+	scroll.add_child(inset)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 9)
+	inset.add_child(column)
+	return column
 
 
 func _phase155_herbarium_summary_label() -> Label:
@@ -3891,7 +3909,7 @@ func _build_herbarium_card(species_id: String) -> Control:
 	hero.add_theme_constant_override("separation", 9)
 	column.add_child(hero)
 	var icon_frame := PanelContainer.new()
-	icon_frame.custom_minimum_size = Vector2(118, 150)
+	icon_frame.custom_minimum_size = Vector2(94, 104)
 	icon_frame.add_theme_stylebox_override("panel", PaintedDetailArt.box("sage", 7.0))
 	icon_frame.set_meta("component", "painted_herbarium_plant_portrait_frame_phase155_v1")
 	hero.add_child(icon_frame)
@@ -3904,6 +3922,7 @@ func _build_herbarium_card(species_id: String) -> Control:
 	icon_frame.add_child(icon)
 	var identity := VBoxContainer.new()
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.alignment = BoxContainer.ALIGNMENT_CENTER
 	identity.add_theme_constant_override("separation", 2)
 	hero.add_child(identity)
 	var name_label := Label.new()
@@ -3926,17 +3945,26 @@ func _build_herbarium_card(species_id: String) -> Control:
 	rank_label.add_theme_color_override("font_color", ComicUITheme.PURPLE)
 	identity.add_child(rank_label)
 	var progress_bar := ProgressBar.new()
-	progress_bar.custom_minimum_size.y = 26
+	progress_bar.custom_minimum_size.y = 17
 	progress_bar.max_value = 100.0
 	progress_bar.show_percentage = false
 	ComicUITheme.apply_progress(progress_bar, accent, Color("#dbe9bc"), ComicUITheme.INK, 8)
 	identity.add_child(progress_bar)
+	var advice := VBoxContainer.new()
+	advice.add_theme_constant_override("separation", 2)
+	column.add_child(advice)
+	var care_heading := Label.new()
+	care_heading.text = "MARTINA RADÍ"
+	care_heading.add_theme_font_override("font", FontExtraBold)
+	care_heading.add_theme_font_size_override("font_size", 10)
+	care_heading.add_theme_color_override("font_color", Color("#65442b"))
+	advice.add_child(care_heading)
 	var overview := Label.new()
 	overview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	overview.add_theme_font_override("font", FontSemiBold)
 	overview.add_theme_font_size_override("font_size", 11)
 	overview.add_theme_color_override("font_color", ComicUITheme.INK)
-	identity.add_child(overview)
+	advice.add_child(overview)
 	var behavior := Label.new()
 	behavior.custom_minimum_size.y = 44
 	behavior.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -3973,7 +4001,7 @@ func _build_herbarium_card(species_id: String) -> Control:
 	claim_button.set_meta("herbarium_painted_reward_v2", true)
 	claim_button.set_meta("sage_palette_role", "primary")
 	column.add_child(claim_button)
-	herbarium_cards[species_id] = {"panel": card, "icon": icon, "name": name_label, "rarity": rarity_label, "rank": rank_label, "progress": progress_bar, "overview": overview, "behavior": behavior, "stats_frame": stats_frame, "stats": stats_label, "goal": goal_label, "claim": claim_button, "accent": accent}
+	herbarium_cards[species_id] = {"panel": card, "icon": icon, "name": name_label, "rarity": rarity_label, "rank": rank_label, "progress": progress_bar, "care_heading": care_heading, "overview": overview, "behavior": behavior, "stats_frame": stats_frame, "stats": stats_label, "goal": goal_label, "claim": claim_button, "accent": accent}
 	return card
 
 
@@ -4078,6 +4106,10 @@ func _open_settings_modal() -> void:
 
 
 func _close_settings_modal() -> void:
+	if settings_modal != null:
+		var controller = settings_modal.get_meta("settings_layout_controller", null)
+		if controller != null and controller.handle_back():
+			return
 	if audio_haptics != null:
 		audio_haptics.play_ui("confirm")
 	_set_settings_modal_open(false)
@@ -4160,6 +4192,66 @@ func _close_herbarium() -> void:
 	_set_herbarium_open(false)
 
 
+func _open_herbarium_collection() -> void:
+	if not herbarium_open or herbarium_page != HerbariumPage.WELCOME:
+		return
+	_show_herbarium_page(HerbariumPage.COLLECTION)
+	if audio_haptics != null:
+		audio_haptics.play_ui("tap")
+
+
+func _open_herbarium_species(species_id: String) -> void:
+	if not herbarium_open or herbarium_page != HerbariumPage.COLLECTION or not herbarium_cards.has(species_id):
+		return
+	_show_herbarium_page(HerbariumPage.SPECIES, species_id)
+	if audio_haptics != null:
+		audio_haptics.play_ui("tap")
+
+
+func _show_herbarium_page(page: HerbariumPage, species_id := "") -> void:
+	if not herbarium_selected_species.is_empty():
+		(herbarium_cards[herbarium_selected_species].panel as Control).hide()
+	herbarium_selected_species = species_id
+	herbarium_page = page
+	var collection := page == HerbariumPage.COLLECTION
+	var species := page == HerbariumPage.SPECIES
+	herbarium_welcome.visible = page == HerbariumPage.WELCOME
+	herbarium_scroll.visible = collection
+	herbarium_detail_scroll.visible = species
+	if species:
+		(herbarium_cards[species_id].panel as Control).show()
+		herbarium_detail_scroll.scroll_vertical = 0
+	_layout_herbarium_header(collection)
+	_set_herbarium_status_visible(false)
+	herbarium_footer.visible = page != HerbariumPage.WELCOME
+	herbarium_replay_from_garden_handover_button.visible = collection
+	herbarium_footer_action.text = "ZPĚT K BYLINKÁM" if species else "ZPĚT K MARTINĚ"
+
+
+func _layout_herbarium_header(collection: bool) -> void:
+	herbarium_presenter.set_header_collection_visible(collection)
+	herbarium_header.offset_bottom = HERBARIUM_COLLECTION_HEADER_HEIGHT if collection else HERBARIUM_HEADER_HEIGHT
+
+
+func _herbarium_footer_pressed() -> void:
+	match herbarium_page:
+		HerbariumPage.WELCOME:
+			_close_herbarium()
+			return
+		HerbariumPage.COLLECTION:
+			_show_herbarium_page(HerbariumPage.WELCOME)
+		HerbariumPage.SPECIES:
+			_show_herbarium_page(HerbariumPage.COLLECTION)
+	if audio_haptics != null:
+		audio_haptics.play_ui("tap")
+
+
+func _set_herbarium_status_visible(visible_now: bool) -> void:
+	herbarium_status_frame.visible = visible_now
+	herbarium_footer.offset_top = -116.0 if visible_now else -60.0
+	herbarium_detail_scroll.offset_bottom = herbarium_footer.offset_top - 8.0
+
+
 func _set_herbarium_open(opening: bool) -> void:
 	if herbarium_modal == null:
 		return
@@ -4179,6 +4271,9 @@ func _set_herbarium_open(opening: bool) -> void:
 	herbarium_modal.visible = opening
 	if opening:
 		herbarium_modal.move_to_front()
+		_show_herbarium_page(HerbariumPage.WELCOME)
+		herbarium_presenter.play_glasses_glint(session.reduced_motion)
+		herbarium_scroll.scroll_vertical = 0
 		herbarium_presenter.show_intro()
 		_refresh_herbarium()
 		if audio_haptics != null:
@@ -4351,6 +4446,10 @@ func _close_return_summary() -> void:
 
 
 func _open_save_recovery() -> void:
+	# Repeated autosave/resume failures belong to the same decision. Reopening
+	# an already visible dialog must not erase the player's first confirmation.
+	if save_recovery_open:
+		return
 	_set_level_progression_open(false)
 	_set_care_center_open(false)
 	save_recovery_confirm_armed = false
@@ -4898,9 +4997,9 @@ func _open_grower_leaderboard() -> void:
 func _refresh_grower_leaderboard() -> void:
 	# The user requested local preparation only. No fixture scores or network requests.
 	grower_leaderboard_panel.set_safe_insets(safe_area_insets)
-	grower_leaderboard_panel.show_board({"id":"local", "name":"Zahradník", "xp":session.xp,
+	grower_leaderboard_panel.show_board({"id":"local", "name":GameLocale.text("Zahradník"), "xp":session.xp,
 		"level":session.get_level(), "portrait":0, "joined":false, "rank":0},
-		{}, "unavailable", "cs", session.reduced_motion)
+		{}, "unavailable", GameLocale.language, session.reduced_motion)
 
 
 func _close_grower_leaderboard() -> void:
@@ -5419,9 +5518,12 @@ func _refresh_herbarium() -> void:
 	if session == null or herbarium_summary_label == null:
 		return
 	herbarium_presenter.refresh(session)
+	herbarium_presenter.refresh_species_tiles(herbarium_species_tiles, session)
 
 
 func _on_mastery_reward_claimed(species_id: String) -> void:
+	if herbarium_selected_species == species_id:
+		_set_herbarium_status_visible(true)
 	if not session.claim_mastery_reward(species_id):
 		herbarium_presenter.show_reward_locked()
 		return
@@ -5967,7 +6069,7 @@ func _layout_compact_handover() -> void:
 	var body_width := inner_width*0.87
 	guide_modal_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	guide_modal_label.size = Vector2(body_width,1)
-	var text_height := maxf(guide_modal_label.get_combined_minimum_size().y,ceilf(font.get_multiline_string_size(guide_modal_label.text,HORIZONTAL_ALIGNMENT_LEFT,body_width,font_size).y))
+	var text_height := maxf(guide_modal_label.get_combined_minimum_size().y,ceilf(font.get_multiline_string_size(GameLocale.text(guide_modal_label.text),HORIZONTAL_ALIGNMENT_LEFT,body_width,font_size).y))
 	var badge_bottom := guide_modal_name_badge.position.y+guide_modal_name_badge.size.y
 	var body_top := maxf(28,badge_bottom-canvas.y*0.075-panel_style.get_content_margin(SIDE_TOP)+12)
 	var footer_top := body_top+text_height+12
@@ -6161,7 +6263,8 @@ func _build_storage_screen() -> Control:
 	screen.set_meta("phase152_scene_profile", VisualDesignSystem.STORAGE_PHASE152_SCENE_PROFILE_ID)
 	screen.set_meta("phase152_reference_asset", VisualDesignSystem.STORAGE_PHASE152_TARGET_ASSET)
 	screen.set_meta("storage_painted_gap_fill", "storage_painted_gap_fill_v2")
-	_add_phase128_screen_backdrop(screen, Phase128StorageBackdrop, "storage")
+	# The opaque wood ground covers the whole screen in both style modes.
+	# Keep the workshop illustration in the hero, without two hidden full-screen draws.
 	var painted_ground := PanelContainer.new()
 	painted_ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	painted_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -6172,6 +6275,8 @@ func _build_storage_screen() -> Control:
 	painted_ground.add_theme_stylebox_override("panel", painted_ground_style)
 	painted_ground.set_meta("component", "painted_storage_content_ground_v2")
 	painted_ground.set_meta("gap_fill", "opaque_painted_wood_seams_v1")
+	# Both warm, opaque colours are unchanged by the sage shader.
+	painted_ground.set_meta("sage_palette_passthrough", true)
 	screen.add_child(painted_ground)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -6336,6 +6441,8 @@ func _build_shop_screen() -> Control:
 	painted_ground.add_theme_stylebox_override("panel", painted_ground_style)
 	painted_ground.set_meta("component", "painted_shop_content_ground_v2")
 	painted_ground.set_meta("gap_fill", "opaque_painted_wood_seams_v1")
+	# Avoid running a recolour pass over this unchanged full-screen fill.
+	painted_ground.set_meta("sage_palette_passthrough", true)
 	screen.add_child(painted_ground)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -6620,7 +6727,7 @@ func _build_botanist_runtime_shop(parent: Control) -> void:
 	arrange_hero.call_deferred()
 	var arrange_wallet := func() -> void:
 		var font := shop_balance_label.get_theme_font("font")
-		var natural := ceilf(font.get_string_size(shop_balance_label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)
+		var natural := ceilf(font.get_string_size(GameLocale.text(shop_balance_label.text),HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)
 		var room := maxf(1,size.x-safe_area_insets.x-safe_area_insets.z-69)
 		var fitted := minf(natural,room)
 		if not is_equal_approx(shop_balance_label.custom_minimum_size.x,fitted):
@@ -8009,6 +8116,12 @@ func _refresh_rack_greenhouse_attention() -> void:
 	var summary := session.get_greenhouse_attention_summary()
 	var action_count := maxi(0, int(summary.get("action_count", 0)))
 	rack_greenhouse_button.text = "←  SKLENÍK\n%d AKCE" % action_count if action_count > 0 else "←  SKLENÍK"
+	var available_width := 124.0 - rack_greenhouse_button.get_theme_stylebox("normal").get_minimum_size().x
+	var font_size := 12
+	for line in GameLocale.text(rack_greenhouse_button.text).split("\n"):
+		while font_size > 9 and FontExtraBold.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x > available_width:
+			font_size -= 1
+	rack_greenhouse_button.add_theme_font_size_override("font_size", font_size)
 	rack_greenhouse_button.set_meta("greenhouse_action_count", action_count)
 
 
@@ -8604,6 +8717,7 @@ func _apply_garden_handover_finalize(_state: Dictionary) -> void:
 		_show_dialog(session.get_journey_dialog_text())
 	else:
 		_set_herbarium_open(true)
+		_show_herbarium_page(HerbariumPage.COLLECTION)
 	garden_handover_presenter.reset()
 
 
@@ -9224,3 +9338,21 @@ func _mint_knowledge_text() -> String:
 
 func _rosemary_knowledge_text() -> String:
 	return plant_presentation_catalog.rosemary_knowledge_text()
+
+
+func _refresh_localized_ui() -> void:
+	if session == null:
+		return
+	_refresh_ui()
+	if teahouse_hub != null and teahouse_hub.active:
+		teahouse_hub._layout_scene()
+	if grower_leaderboard_panel != null and grower_leaderboard_panel.visible:
+		_refresh_grower_leaderboard()
+	_redraw_localized_views(self)
+
+
+func _redraw_localized_views(node: Node) -> void:
+	if node is CanvasItem:
+		node.queue_redraw()
+	for child in node.get_children():
+		_redraw_localized_views(child)

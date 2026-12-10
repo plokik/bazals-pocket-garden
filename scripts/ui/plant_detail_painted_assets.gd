@@ -43,6 +43,20 @@ static func centered_text_baseline(font: Font, font_size: int, line_rect: Rect2)
 static func texture(kind: String) -> Texture2D:
 	return TEXTURES.get(kind)
 
+static var panel_textures: Dictionary = {}
+
+
+static func panel_box(kind: String, padding := 7.0, tint := Color.WHITE) -> StyleBoxTexture:
+	var style := box(kind, padding, tint)
+	# Stretched narrow nine-slice bands need the full-resolution border even
+	# when their host uses mipmaps for downscaled illustrations.
+	if not panel_textures.has(kind):
+		var image := style.texture.get_image()
+		image.clear_mipmaps()
+		panel_textures[kind] = ImageTexture.create_from_image(image)
+	style.texture = panel_textures[kind]
+	return style
+
 
 static func box(kind: String, padding := 7.0, tint := Color.WHITE) -> StyleBoxTexture:
 	var style := StyleBoxTexture.new()

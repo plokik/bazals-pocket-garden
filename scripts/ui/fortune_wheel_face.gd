@@ -36,9 +36,9 @@ func _draw() -> void:
 		draw_texture_rect(icon,Rect2(Vector2(-edge/2,-edge*0.76),Vector2.ONE*edge),false)
 		var caption := str(Wheel.REWARDS[index].amount)
 		var fs := maxi(12,roundi(diameter*0.052))
-		var width := FontBold.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x
+		var width := FontBold.get_string_size(GameLocale.text(caption),HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x
 		draw_string_outline(FontBold, Vector2(-width/2,edge*0.85),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,3,Color("#f9f6dc"))
-		draw_string(FontBold,Vector2(-width/2,edge*0.85),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,Color("#243b2b"))
+		draw_string(FontBold,Vector2(-width/2,edge*0.85),GameLocale.text(caption),HORIZONTAL_ALIGNMENT_LEFT,-1,fs,Color("#243b2b"))
 	draw_set_transform(Vector2.ZERO)
 	# Stationary brass pointer, with a dark painted outline and warm highlight.
 	var tip := center + Vector2(0,-diameter*0.375)

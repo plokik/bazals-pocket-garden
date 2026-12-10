@@ -2,7 +2,7 @@ extends RefCounted
 ## Pure rack-only geometry; source pixels and plant detail remain untouched.
 
 const CONTRACT_ID := "phase170_measured_ceramic_saucer_fixed_contact_v1"
-const MANIFEST_PATH := "res://assets/ui/visual/phase170/rack/phase170_saucer_manifest.json"
+const MANIFEST_PATH := "res://assets/ui/visual/phase170/rack/phase170_saucer_manifest_v2.json"
 const TEXTURE_PATH := "res://assets/ui/visual/phase170/rack/rack_ceramic_saucer_phase170_v1.png"
 const SAUCER_WIDTH_FACTOR := 1.24
 const SEAT_HEIGHT_RATIO := 0.70

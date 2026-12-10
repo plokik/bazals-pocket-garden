@@ -52,7 +52,7 @@ func _fit_vent_caption() -> void:
 	var width := minf(content.size.x,vent_button.size.x-20.0) if content != null else label.size.x
 	var widest := 0.0
 	for line in _vent_caption.split("\n"):
-		widest = maxf(widest,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,original).x)
+		widest = maxf(widest,font.get_string_size(GameLocale.text(line),HORIZONTAL_ALIGNMENT_LEFT,-1,original).x)
 	var caption := _vent_caption
 	if widest > width:
 		caption = caption.replace("Proudění ","Proudění\n").replace("LÉČBA PŮSOBÍ","LÉČBA\nPŮSOBÍ")
@@ -74,7 +74,7 @@ func _fit_vent_caption() -> void:
 	for font_size in range(desired,7,-1):
 		chosen = font_size
 		widest = 0.0
-		for line in lines: widest = maxf(widest,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x)
+		for line in lines: widest = maxf(widest,font.get_string_size(GameLocale.text(line),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x)
 		if widest <= width+.5 and lines.size()*font.get_height(font_size) <= available_height+.5: break
 	label.text = caption
 	label.add_theme_font_size_override("font_size",chosen)

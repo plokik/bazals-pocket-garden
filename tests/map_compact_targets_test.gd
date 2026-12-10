@@ -57,43 +57,43 @@ static func _case(tree: SceneTree, check: Callable, dims: Vector2i, inset: Vecto
 	var before := UI._capture(fixture)
 	check.call(hub.active and hub.page=="map" and hub.overlay.is_empty(),caption+": otevře se skutečná malovaná mapa")
 	check.call(UI._fit([hub.buttons.back,hub.buttons.map,hub.buttons.workshop,hub.buttons.play,hub.buttons.quest],bounds),caption+": navigace i spodní akce mají48px a jsou oddělené")
-	if hub.compact_controls:
-		check.call(is_instance_valid(hub.map_scroll) and UI._rect(hub.map_scroll).size.y >= 240 and bounds.encloses(UI._rect(hub.map_scroll)),caption+": posuvná mapa leží mezi pevným záhlavím a patičkou")
-		var scroll: ScrollContainer = hub.map_scroll
-		scroll.scroll_vertical = 0
-		await UI._frames(tree)
-		var old_scroll := scroll.scroll_vertical
-		await _drag(tree,viewport,UI._rect(scroll).position+Vector2(12,160),Vector2(0,-100))
-		check.call(scroll.scroll_vertical > old_scroll and hub.overlay.is_empty() and not game.teahouse_open,caption+": skutečné tažení posune pouze mapu a nespustí úroveň")
-		var drag_target: Button = hub.buttons.level_5
-		scroll.ensure_control_visible(drag_target)
-		await UI._frames(tree)
-		var old_pan := Vector2(scroll.scroll_horizontal,scroll.scroll_vertical)
-		var old_selected: int = hub.selected
-		await _drag(tree,viewport,UI._rect(drag_target).get_center(),Vector2(-30,30))
-		check.call(Vector2(scroll.scroll_horizontal,scroll.scroll_vertical)!=old_pan and hub.overlay.is_empty() and hub.selected==old_selected and not game.teahouse_open and game.active_screen==0,caption+": diagonální tah začínající na úrovni neposune jinou obrazovku ani neklikne na terč")
-		var interrupted := InputEventScreenTouch.new()
-		interrupted.index = 0
-		interrupted.pressed = true
-		interrupted.position = UI._rect(scroll).position+Vector2(12,160)
-		viewport.push_input(interrupted,true)
-		await UI._frames(tree,1)
-		scroll.hide()
-		await UI._frames(tree,1)
-		scroll.show()
-		scroll.scroll_vertical = 0
-		await UI._frames(tree)
-		await _drag(tree,viewport,UI._rect(scroll).position+Vector2(12,160),Vector2(0,-30))
-		check.call(scroll.scroll_vertical>0 and hub.selected==old_selected and hub.overlay.is_empty(),caption+": nový třicetipixelový tah po přerušeném skrytí funguje bez falešného výběru")
-		game._set_guide_modal_open(true,false)
-		await UI._frames(tree)
-		old_pan = Vector2(scroll.scroll_horizontal,scroll.scroll_vertical)
-		await _drag(tree,viewport,UI._rect(scroll).get_center(),Vector2(-30,30))
-		check.call(Vector2(scroll.scroll_horizontal,scroll.scroll_vertical)==old_pan and hub.selected==old_selected,caption+": modální průvodce blokuje posouvání mapy na pozadí")
-		game._set_guide_modal_open(false,false)
-		await UI._frames(tree)
-	else:
-		check.call(not is_instance_valid(hub.map_scroll) and hub.buttons.level_1.get_parent()==hub.ui and hub.buttons.level_1.get_rect().get_center().is_equal_approx(hub.MAP.position+hub.POINTS[0]*hub.MAP.size),caption+": běžná mapa zachová původní strom a polohu cestičky")
+	var screen_rect := Rect2(Vector2.ZERO,Vector2(dims))
+	var map_rect: Rect2 = UI._rect(hub.map_scroll)
+	check.call(screen_rect.grow(.75).encloses(map_rect) and map_rect.grow(.75).encloses(screen_rect),caption+": malovaná mapa pokrývá celý displej")
+	check.call(hub.map_input_global_rect().grow(.75).encloses(UI._rect(hub.buttons.level_1)),caption+": první značka je při otevření celá viditelná")
+	var scroll: ScrollContainer = hub.map_scroll
+	scroll.scroll_vertical = 0
+	await UI._frames(tree)
+	var old_scroll := scroll.scroll_vertical
+	await _drag(tree,viewport,hub.map_input_global_rect().position + Vector2(14,40),Vector2(0,-100))
+	check.call(scroll.scroll_vertical > old_scroll and hub.overlay.is_empty() and not game.teahouse_open,caption+": skutečné tažení posune pouze mapu a nespustí úroveň")
+	var drag_target: Button = hub.buttons.level_5
+	hub.reveal_map_level(5)
+	await UI._frames(tree)
+	var old_pan := Vector2(scroll.scroll_horizontal,scroll.scroll_vertical)
+	var old_selected: int = hub.selected
+	await _drag(tree,viewport,UI._rect(drag_target).get_center(),Vector2(-30,30))
+	check.call(Vector2(scroll.scroll_horizontal,scroll.scroll_vertical)!=old_pan and hub.overlay.is_empty() and hub.selected==old_selected and not game.teahouse_open and game.active_screen==0,caption+": diagonální tah začínající na úrovni neposune jinou obrazovku ani neklikne na terč")
+	var interrupted := InputEventScreenTouch.new()
+	interrupted.index = 0
+	interrupted.pressed = true
+	interrupted.position = hub.map_input_global_rect().position + Vector2(14,40)
+	viewport.push_input(interrupted,true)
+	await UI._frames(tree,1)
+	scroll.hide()
+	await UI._frames(tree,1)
+	scroll.show()
+	scroll.scroll_vertical = 0
+	await UI._frames(tree)
+	await _drag(tree,viewport,hub.map_input_global_rect().position + Vector2(14,40),Vector2(0,-30))
+	check.call(scroll.scroll_vertical>0 and hub.selected==old_selected and hub.overlay.is_empty(),caption+": nový třicetipixelový tah po přerušeném skrytí funguje bez falešného výběru")
+	game._set_guide_modal_open(true,false)
+	await UI._frames(tree)
+	old_pan = Vector2(scroll.scroll_horizontal,scroll.scroll_vertical)
+	await _drag(tree,viewport,UI._rect(scroll).get_center(),Vector2(-30,30))
+	check.call(Vector2(scroll.scroll_horizontal,scroll.scroll_vertical)==old_pan and hub.selected==old_selected,caption+": modální průvodce blokuje posouvání mapy na pozadí")
+	game._set_guide_modal_open(false,false)
+	await UI._frames(tree)
 	var separate := true
 	for index in range(10):
 		var target: Button = hub.buttons["level_%d" % (index+1)]
@@ -104,19 +104,16 @@ static func _case(tree: SceneTree, check: Callable, dims: Vector2i, inset: Vecto
 	check.call(separate,caption+": všech deset skutečných terčů má48px bez vzájemných překryvů")
 	for index in range(10):
 		var target: Button = hub.buttons["level_%d" % (index+1)]
-		var pan_before := Vector2.ZERO
-		if hub.compact_controls:
-			hub.map_scroll.ensure_control_visible(target)
-			await UI._frames(tree)
-			check.call(UI._rect(hub.map_scroll).grow(.5).encloses(UI._rect(target)),caption+": celý terč úrovně%d je po posunu dostupný" % (index+1))
-			pan_before = Vector2(hub.map_scroll.scroll_horizontal,hub.map_scroll.scroll_vertical)
+		hub.reveal_map_level(index+1)
+		await UI._frames(tree)
+		check.call(hub.map_input_global_rect().grow(.5).encloses(UI._rect(target)),caption+": celý terč úrovně%d je po posunu dostupný" % (index+1))
+		var pan_before := Vector2(hub.map_scroll.scroll_horizontal,hub.map_scroll.scroll_vertical)
 		before = UI._capture(fixture)
 		await UI._tap(tree,viewport,target)
 		check.call(hub.selected==index+1 and hub.overlay==("level" if fixture.teahouse_progress.is_unlocked(index+1) else "locked"),caption+": skutečný dotyk vybere právě úroveň%d" % (index+1))
 		check.call(game._consume_mobile_back_navigation() and hub.overlay.is_empty() and UI._same(fixture,before),caption+": systémové Zpět z úrovně%d zachová mapu, zásoby i save" % (index+1))
 		await UI._frames(tree)
-		if hub.compact_controls:
-			check.call(Vector2(hub.map_scroll.scroll_horizontal,hub.map_scroll.scroll_vertical).distance_to(pan_before)<1.5,caption+": návrat z úrovně%d zachová místo na malované mapě" % (index+1))
+		check.call(Vector2(hub.map_scroll.scroll_horizontal,hub.map_scroll.scroll_vertical).distance_to(pan_before)<1.5,caption+": návrat z úrovně%d zachová místo na malované mapě" % (index+1))
 	before = UI._capture(fixture)
 	await UI._tap(tree,viewport,hub.buttons.back)
 	check.call(not hub.active and UI._same(fixture,before),caption+": skutečný návrat z mapy nemění postup ani save")

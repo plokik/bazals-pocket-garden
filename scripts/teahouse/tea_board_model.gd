@@ -124,11 +124,13 @@ func finish_pour(fill: float) -> Dictionary:
 	var quality := "light"
 	var caption := "Jemný čaj na klidnou chvilku."
 	var bonus := 0
-	if distance <= 0.08:
+	# Decimal boundary values (e.g. 0.80) can differ by a floating-point ULP.
+	# This numerical tolerance is far below a visible change in the fill meter.
+	if distance <= 0.08 + 1e-9:
 		quality = "perfect"
 		caption = "Právě tak! Čaj se krásně povedl."
 		bonus = 100
-	elif distance <= 0.18:
+	elif distance <= 0.18 + 1e-9:
 		quality = "good"
 		caption = "Voňavý šálek. Děkuji!"
 		bonus = 50

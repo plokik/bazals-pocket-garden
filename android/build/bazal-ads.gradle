@@ -1,0 +1,19 @@
+// Pure resolver shared by actual build variants and the offline fixture suite.
+// Validation is deferred to release tasks so debug builds need no release IDs.
+ext.resolveBazalAdsConfig = { String buildType, String mode, String appId, String unitId ->
+    def resolvedMode = buildType.equalsIgnoreCase('debug') ? 'test' : (mode ? mode.toLowerCase(java.util.Locale.ROOT) : 'production')
+    if (resolvedMode == 'test') {
+        return [mode: 'test', appId: 'ca-app-pub-3940256099942544~3347511713', rewardedUnitId: 'ca-app-pub-3940256099942544/5224354917', errors: []]
+    }
+    def errors = []
+    if (resolvedMode != 'production') errors.add('Ads mode must be test or production.')
+    if (!(appId ==~ /ca-app-pub-[0-9]{16}~[0-9]{10}/)) errors.add('Production AdMob App ID is missing or malformed.')
+    if (!(unitId ==~ 'ca-app-pub-[0-9]{16}/[0-9]{10}')) errors.add('Production rewarded ad unit ID is missing or malformed.')
+    if (errors.isEmpty()) {
+        def appPublisher = appId.substring(11, 27)
+        def unitPublisher = unitId.substring(11, 27)
+        if (appPublisher == '3940256099942544' || unitPublisher == '3940256099942544') errors.add('Production ads must not use the Google sample publisher.')
+        if (appPublisher != unitPublisher) errors.add('AdMob app and rewarded unit must belong to the same publisher.')
+    }
+    return [mode: resolvedMode, appId: errors.isEmpty() ? appId : '', rewardedUnitId: errors.isEmpty() ? unitId : '', errors: errors]
+}

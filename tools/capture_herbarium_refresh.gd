@@ -11,7 +11,10 @@ func _capture() -> void:
 	_prepare_common_state(instance)
 	_prepare_phase12_herbarium_state(instance)
 	await _settle(instance)
-	var saved := _save_full_viewport("herbarium-overview.png")
+	var saved := _save_full_viewport("herbarium-welcome.png")
+	instance._open_herbarium_collection()
+	await _settle(instance)
+	saved = _save_full_viewport("herbarium-overview.png") and saved
 	instance.herbarium_scroll.scroll_vertical = 1300
 	await _settle(instance)
 	saved = _save_full_viewport("herbarium-middle.png") and saved

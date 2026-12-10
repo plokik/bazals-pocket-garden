@@ -92,6 +92,12 @@ public class GodotApp extends GodotActivity {
 	}
 
 	@Override
+	public void onDestroy() {
+		RewardedWheelBridge.detach(this);
+		super.onDestroy();
+	}
+
+	@Override
 	public void onResume() {
 		super.onResume();
 		updateWindowAppearance.run();

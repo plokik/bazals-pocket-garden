@@ -91,6 +91,22 @@ func reward_pending(level_id: Variant = 0) -> bool:
 	return Levels.is_valid_id(level_id) and best_stars[int(level_id) - 1] > 0 and not reward_claimed[int(level_id) - 1]
 
 
+func replay_suggestion() -> Dictionary:
+	# A presentation suggestion never changes the progression gate or selection.
+	if not chapter_complete():
+		return {"level_id": unlocked_level(), "reason": "progress"}
+	for level_id in range(1, Levels.COUNT + 1):
+		if reward_pending(level_id):
+			return {"level_id": level_id, "reason": "reward"}
+	var fewest := 3
+	var suggested := Levels.COUNT
+	for index in range(Levels.COUNT):
+		if best_stars[index] < fewest:
+			fewest = best_stars[index]
+			suggested = index + 1
+	return {"level_id": suggested, "reason": "stars" if fewest < 3 else "complete"}
+
+
 func complete_level(session, level_id: Variant, stars: Variant, persist: Callable) -> Dictionary:
 	var rejection := _check_transaction(session, persist)
 	if not rejection.is_empty():

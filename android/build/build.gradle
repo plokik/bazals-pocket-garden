@@ -5,6 +5,25 @@ plugins {
 }
 
 apply from: 'config.gradle'
+apply from: 'bazal-ads.gradle'
+
+def bazalDebugAds = resolveBazalAdsConfig('debug', '', '', '')
+def bazalReleaseAds = resolveBazalAdsConfig('release',
+        providers.environmentVariable('BAZAL_RELEASE_ADS_MODE').getOrElse('production'),
+        providers.environmentVariable('BAZAL_ADMOB_APP_ID').getOrElse(''),
+        providers.environmentVariable('BAZAL_ADMOB_REWARDED_UNIT_ID').getOrElse(''))
+def validateBazalReleaseAds = tasks.register('validateBazalReleaseAds') {
+    // No outputs: this must run even if dependent codegen/manifest tasks are cached.
+    doLast {
+        if (!bazalReleaseAds.errors.isEmpty()) throw new GradleException(bazalReleaseAds.errors.join(' '))
+        logger.lifecycle("BAZAL_RELEASE_ADS_CONFIGURATION=VALID mode=${bazalReleaseAds.mode}")
+    }
+}
+tasks.configureEach { task ->
+    if (task.name ==~ /pre.*ReleaseBuild|generate.*ReleaseBuildConfig|process.*Release.*Manifest.*/) {
+        task.dependsOn(validateBazalReleaseAds)
+    }
+}
 
 allprojects {
     repositories {
@@ -32,8 +51,10 @@ configurations {
 }
 
 dependencies {
-    // Official Google test rewarded ads only; see docs/FORTUNE_WHEEL.md.
+    // Rewarded ads; debug always uses Google test IDs. See docs/ANDROID_ADS_BUILD_MODES.md.
     implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    // Explicit because the bridge uses UMP directly (already in the ads runtime graph).
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
     // Android instrumented test dependencies
     androidTestImplementation "androidx.test.ext:junit:$versions.junitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$versions.espressoCoreVersion"
@@ -213,6 +234,9 @@ android {
     buildTypes {
 
         debug {
+            manifestPlaceholders += [bazalAdMobAppId: bazalDebugAds.appId, bazalAdsMode: bazalDebugAds.mode, bazalRewardedUnitId: bazalDebugAds.rewardedUnitId]
+            buildConfigField 'String', 'BAZAL_ADS_MODE', groovy.json.JsonOutput.toJson(bazalDebugAds.mode)
+            buildConfigField 'String', 'BAZAL_REWARDED_AD_UNIT_ID', groovy.json.JsonOutput.toJson(bazalDebugAds.rewardedUnitId)
             // Signing and zip-aligning are skipped for prebuilt builds, but
             // performed for Godot gradle builds.
             zipAlignEnabled shouldZipAlign()
@@ -224,6 +248,9 @@ android {
         }
 
         release {
+            manifestPlaceholders += [bazalAdMobAppId: bazalReleaseAds.appId, bazalAdsMode: bazalReleaseAds.mode, bazalRewardedUnitId: bazalReleaseAds.rewardedUnitId]
+            buildConfigField 'String', 'BAZAL_ADS_MODE', groovy.json.JsonOutput.toJson(bazalReleaseAds.mode)
+            buildConfigField 'String', 'BAZAL_REWARDED_AD_UNIT_ID', groovy.json.JsonOutput.toJson(bazalReleaseAds.rewardedUnitId)
             // Signing and zip-aligning are skipped for prebuilt builds, but
             // performed for Godot gradle builds.
             zipAlignEnabled shouldZipAlign()

@@ -37,8 +37,8 @@ func _draw() -> void:
 		_draw_series(graph_rect, "co2", 520.0, ComicUI.CYAN, 380.0)
 		_draw_series(graph_rect, "oxygen", 5.0, Color("#f7a8ff"), -2.0)
 	else:
-		draw_string(FontSemiBold, graph_rect.get_center() + Vector2(-72, 4), "SBÍRÁM PRVNÍ DATA…", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ComicUI.CREAM)
-	draw_string(FontSemiBold, Vector2(29, 23), "POSLEDNÍCH 72 MĚŘENÍ", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, ComicUI.INK)
+		draw_string(FontSemiBold, graph_rect.get_center() + Vector2(-72, 4), GameLocale.text("SBÍRÁM PRVNÍ DATA…"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ComicUI.CREAM)
+	draw_string(FontSemiBold, Vector2(29, 23), GameLocale.text("POSLEDNÍCH 72 MĚŘENÍ"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, ComicUI.INK)
 	_draw_legend(Vector2(30, size.y - 17), maxf(78.0, (size.x - 48.0) / 4.0))
 
 
@@ -66,4 +66,4 @@ func _draw_legend(start: Vector2, entry_width: float) -> void:
 	for index in range(entries.size()):
 		var x := start.x + entry_width * index
 		draw_circle(Vector2(x + 5, start.y - 4), 4.0, entries[index][1])
-		draw_string(FontSemiBold, Vector2(x + 13, start.y), entries[index][0], HORIZONTAL_ALIGNMENT_LEFT, entry_width - 15.0, 8, ComicUI.NAVY)
+		draw_string(FontSemiBold, Vector2(x + 13, start.y), GameLocale.text(entries[index][0]), HORIZONTAL_ALIGNMENT_LEFT, entry_width - 15.0, 8, ComicUI.NAVY)

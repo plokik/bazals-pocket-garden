@@ -12,13 +12,15 @@ static func run(suite: SceneTree) -> void:
 	viewport.handle_input_locally = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	suite.root.add_child(viewport)
-	# Android's startup scene requests the room before Main's deferred work.
-	# Exercise that first-frame route, including a modal on top of its shield.
-	suite.root.set_meta("startup_open_player_room",true)
+	# Cold start always opens the plant overview before deferred intro/recovery.
+	suite.root.set_meta("startup_open_rack",true)
 	var game = load("res://main.tscn").instantiate()
 	viewport.add_child(game)
 	await InputFlow._frames(suite,5)
-	suite._check(game.teahouse_hub.active and game.teahouse_hub.shield.get_parent() == game,"Čajovna kampaň: první spuštění vloží vstupní vrstvu před dialogy")
+	suite._check(game.active_screen == 0 and game.garden_location_id == "rack" and game.plants_room_panel.visible and not game.teahouse_hub.active and not suite.root.has_meta("startup_open_rack"),"Spuštění: jednorázový požadavek otevře přehled rostlin bez čajovny")
+	# Still exercise a modal above the hub after explicitly navigating there.
+	game._open_teahouse()
+	suite._check(game.teahouse_hub.active and game.teahouse_hub.shield.get_parent() == game,"Čajovna kampaň: otevřená čajovna vloží vstupní vrstvu před dialogy")
 	game._open_save_recovery()
 	await InputFlow._frames(suite)
 	InputFlow._tap(viewport,game.save_recovery_confirm_button)
@@ -53,12 +55,16 @@ static func run(suite: SceneTree) -> void:
 		writes[0] += 1
 		payload[0] = session.to_dict().duplicate(true)
 		return true
+	hub.reveal_map_level(2)
+	await InputFlow._frames(suite)
 	InputFlow._tap(viewport,hub.buttons.level_2)
 	await InputFlow._frames(suite)
 	suite._check(hub.overlay == "locked" and not host.open_level(2),"Čajovna kampaň: druhý level nelze přeskočit")
 	game._consume_mobile_back_navigation()
 	suite._check(hub.overlay.is_empty() and hub.active,"Čajovna kampaň: Android Back zavře pouze zadání")
 	# Closing a live attempt grants nothing and keeps the map usable.
+	hub.reveal_map_level(1)
+	await InputFlow._frames(suite)
 	InputFlow._tap(viewport,hub.buttons.level_1)
 	await InputFlow._frames(suite)
 	InputFlow._tap(viewport,hub.buttons.start)
@@ -76,6 +82,8 @@ static func run(suite: SceneTree) -> void:
 	InputFlow._tap(viewport,hub.buttons.map)
 	await InputFlow._frames(suite)
 	for id in range(1,Levels.COUNT+1):
+		hub.reveal_map_level(id)
+		await InputFlow._frames(suite)
 		InputFlow._tap(viewport,hub.buttons["level_%d" % id])
 		await InputFlow._frames(suite)
 		suite._check(hub.overlay == "level" and hub.selected == id,"Čajovna kampaň: otevřené zadání %d" % id)
@@ -150,16 +158,27 @@ static func run(suite: SceneTree) -> void:
 	InputFlow._tap(viewport,hub.buttons["return"])
 	await InputFlow._frames(suite)
 	suite._check(hub.overlay.is_empty() and session.coins == quest_coins+120, "Čajovna kampaň: zavření vyzvednuté odměny nic neduplikuje")
+	await _test_replay_navigation(suite,game,viewport)
 	for canvas in [Vector2i(360,800),Vector2i(600,900)]:
 		viewport.size = canvas
 		await InputFlow._frames(suite,4)
 		var bounds := Rect2(0,24,canvas.x,canvas.y-48)
 		game._apply_safe_area_rect(bounds,Vector2(canvas),Vector2(canvas))
 		await InputFlow._frames(suite,4)
-		var fits := true
-		for button in hub.buttons.values():
-			if not bounds.grow(1).encloses(button.get_global_rect()): fits = false
-		suite._check(fits,"Čajovna kampaň: všechny mapové dotyky zůstávají v safe area %s" % canvas)
+		for key in ["back", "map", "workshop", "quest", "play"]:
+			var button: Button = hub.buttons[key]
+			var rect := button.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, button.size)
+			suite._check(button.is_visible_in_tree() and bounds.grow(1.0).encloses(rect),
+				"Čajovna kampaň: pevné tlačítko %s je uvnitř bezpečné plochy %s" % [key, canvas])
+		var map_input_rect: Rect2 = hub.map_input_global_rect()
+		for level in range(1, Levels.COUNT + 1):
+			hub.reveal_map_level(level)
+			await InputFlow._frames(suite, 2)
+			var target: Button = hub.buttons["level_%d" % level]
+			var rect := target.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, target.size)
+			suite._check(target.is_visible_in_tree() and rect.size.x >= 47.9 and rect.size.y >= 47.9
+				and bounds.grow(1.0).encloses(rect) and map_input_rect.grow(0.75).encloses(rect),
+				"Čajovna kampaň: celý dotykový terč úrovně %d je po posunu dostupný v bezpečné ploše %s" % [level, canvas])
 	game._open_rack_location()
 	suite._check(not hub.active and not hub.shield.visible and game.player_room_view.scale == Vector2.ONE,"Čajovna kampaň: návrat obnoví původní rozložení ostatních obrazovek")
 	game.queue_free()
@@ -167,6 +186,68 @@ static func run(suite: SceneTree) -> void:
 	await InputFlow._frames(suite)
 	InputFlow._restore_files(files)
 	SaveManager.writes_blocked = blocked
+
+
+static func _test_replay_navigation(suite: SceneTree, game: Control, viewport: SubViewport) -> void:
+	var hub: Control = game.teahouse_hub
+	var host: Control = game.teahouse_modal
+	var progress = game.session.teahouse_progress
+	var original_progress: Dictionary = progress.to_dict()
+	# Prepare an after-chapter fixture; navigation itself must never change it.
+	progress.best_stars[2] = 1
+	progress.best_stars[3] = 2
+	hub.show_page("map")
+	await InputFlow._frames(suite)
+	var before := InputFlow._snapshot(game.session)
+	var disk_before := InputFlow._files()
+	suite._check(hub.buttons.play.text == "HVĚZDY" and progress.replay_suggestion().level_id == 3,"Čajovna replay: hlavní akce doporučí chybějící hvězdy třetí úrovně")
+	_check_replay_action(suite,hub)
+	hub.reveal_map_level(7)
+	await InputFlow._frames(suite)
+	InputFlow._tap(viewport,hub.buttons.level_7)
+	await InputFlow._frames(suite)
+	suite._check(hub.selected == 7 and hub.overlay == "level","Čajovna replay: přímý dotyk sedmičky má přednost před doporučenou trojkou")
+	hub.rebuild()
+	hub._layout_scene()
+	await InputFlow._frames(suite)
+	suite._check(hub.selected == 7 and hub.overlay == "level","Čajovna replay: refresh a layout nepřepíšou ruční výběr otevřeného zadání")
+	InputFlow._tap(viewport,hub.buttons.start)
+	await InputFlow._frames(suite)
+	suite._check(game.teahouse_open and host.level_id == 7 and is_instance_valid(host.view) and int(host.view.level_definition.id) == 7,"Čajovna replay: skutečné HRÁT po refreshi spustí ručně zvolenou sedmičku")
+	if is_instance_valid(host.view):
+		InputFlow._tap(viewport,host.view.close_button)
+		await InputFlow._frames(suite)
+	InputFlow._tap(viewport,hub.buttons.play)
+	await InputFlow._frames(suite)
+	suite._check(hub.selected == 3 and hub.overlay == "level" and not game.teahouse_open,"Čajovna replay: teprve explicitní HVĚZDY přijme doporučenou trojku a pouze otevře zadání")
+	InputFlow._tap(viewport,hub.buttons.close)
+	await InputFlow._frames(suite)
+	suite._check(InputFlow._snapshot(game.session) == before and InputFlow._files() == disk_before,"Čajovna replay: ruční vstup, opuštění hry a doporučení nemění profil, odměny ani soubory")
+	progress.reward_claimed[5] = false
+	hub.rebuild()
+	await InputFlow._frames(suite)
+	before = InputFlow._snapshot(game.session)
+	suite._check(hub.buttons.play.text == "ODMĚNA","Čajovna replay: čekající odměna má vlastní jasně označenou hlavní akci")
+	_check_replay_action(suite,hub)
+	InputFlow._tap(viewport,hub.buttons.play)
+	await InputFlow._frames(suite)
+	suite._check(hub.selected == 6 and hub.overlay == "level" and hub.buttons.has("claim") and progress.reward_pending(6),"Čajovna replay: ODMĚNA otevře správný detail se stávajícím vyzvednutím")
+	InputFlow._tap(viewport,hub.buttons.close)
+	await InputFlow._frames(suite)
+	suite._check(InputFlow._snapshot(game.session) == before and InputFlow._files() == disk_before,"Čajovna replay: pouhé otevření čekající odměny ji nevyzvedne ani nezapíše")
+	progress.load_data(original_progress)
+	hub.rebuild()
+	await InputFlow._frames(suite)
+	suite._check(hub.buttons.play.text == "ZNOVU" and progress.replay_suggestion().level_id == 10,"Čajovna replay: plná kapitola obnoví původní ZNOVU na desítce")
+
+
+static func _check_replay_action(suite: SceneTree, hub: Control) -> void:
+	var button: Button = hub.buttons.play
+	var rect := button.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, button.size)
+	var font := button.get_theme_font("font")
+	var font_size := button.get_theme_font_size("font_size")
+	var text_width := font.get_string_size(GameLocale.text(button.text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	suite._check(button.visible and text_width + 12.0 <= button.size.x and not hub.map_input_global_rect().intersects(rect),"Čajovna replay: popisek kompaktní akce se vejde a akce nepřekrývá mapu")
 
 
 static func _check_visible_notice(suite: SceneTree, hub: Control, expected: String, checkpoint: String) -> void:

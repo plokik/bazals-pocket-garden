@@ -41,6 +41,20 @@ public final class CareNotificationBridge {
 
     private CareNotificationBridge() {}
 
+    public static synchronized void setLanguage(String language) {
+        if (appContext == null) return;
+        prefs().edit().putString("language", "en".equals(language) ? "en" : "cs").apply();
+        createChannel(appContext);
+    }
+
+    private static boolean english() {
+        return appContext != null && "en".equals(prefs().getString("language", "cs"));
+    }
+
+    private static String defaultTitle() {
+        return english() ? "Bazal’s Pocket Garden · plant care" : "Bazal’s Pocket Garden · kontrola péče";
+    }
+
     public static synchronized void initialize(Activity activity) {
         if (activity == null) {
             return;
@@ -187,8 +201,8 @@ public final class CareNotificationBridge {
             return;
         }
         int slot = prefs.getInt(PREF_SLOT, 1);
-        String title = prefs.getString(PREF_TITLE, "Bazal’s Pocket Garden · kontrola péče");
-        String body = prefs.getString(PREF_BODY, "Rostlina potřebuje kontrolu.");
+        String title = prefs.getString(PREF_TITLE, defaultTitle());
+        String body = prefs.getString(PREF_BODY, english() ? "Your plant needs a check." : "Rostlina potřebuje kontrolu.");
         scheduleReminder(Math.max(trigger, System.currentTimeMillis() + 30_000L), slot, title, body);
     }
 
@@ -210,10 +224,10 @@ public final class CareNotificationBridge {
         String body = sourceIntent.getStringExtra(PREF_BODY);
         int slot = sourceIntent.getIntExtra(PREF_SLOT, 1);
         if (title == null || title.isEmpty()) {
-            title = "Bazal’s Pocket Garden · kontrola péče";
+            title = defaultTitle();
         }
         if (body == null || body.isEmpty()) {
-            body = "Květináč " + slot + " potřebuje kontrolu.";
+            body = english() ? "Plant pot " + slot + " needs a check." : "Květináč " + slot + " potřebuje kontrolu.";
         }
         Intent launchIntent = appContext.getPackageManager().getLaunchIntentForPackage(appContext.getPackageName());
         PendingIntent contentIntent = null;
@@ -272,8 +286,8 @@ public final class CareNotificationBridge {
         if (manager == null) {
             return;
         }
-        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Péče o rostliny", NotificationManager.IMPORTANCE_DEFAULT);
-        channel.setDescription("Dobrovolná upozornění na další kontrolu rostliny.");
+        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, english() ? "Plant care" : "Péče o rostliny", NotificationManager.IMPORTANCE_DEFAULT);
+        channel.setDescription(english() ? "Optional reminders to check on your plants." : "Dobrovolná upozornění na další kontrolu rostliny.");
         manager.createNotificationChannel(channel);
     }
 }

@@ -5,6 +5,9 @@ param(
     [string]$KeystorePath = $env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH,
     [string]$KeyAlias = $env:GODOT_ANDROID_KEYSTORE_RELEASE_USER,
     [string]$ExpectedSignerSha256 = $env:GODOT_ANDROID_EXPECTED_SIGNER_SHA256,
+    [ValidateSet('Test', 'Production')][string]$AdsMode = 'Production',
+    [string]$AdMobAppId = $env:BAZAL_ADMOB_APP_ID,
+    [string]$RewardedAdUnitId = $env:BAZAL_ADMOB_REWARDED_UNIT_ID,
     [switch]$ValidateConfigurationOnly
 )
 
@@ -31,6 +34,8 @@ if ($ValidateConfigurationOnly) {
     Write-Output 'ANDROID_RELEASE_CONFIGURATION_ONLY=PASSED'
     return
 }
+# Missing production IDs fail before signing, output directories or export start.
+$adsConfiguration = Resolve-AndroidAdsConfiguration -BuildType Release -Mode $AdsMode -AppId $AdMobAppId -RewardedUnitId $RewardedAdUnitId
 $toolRoot = if ([string]::IsNullOrWhiteSpace($ToolRoot)) {
     Join-Path $projectRoot '.tooling'
 } else {
@@ -67,7 +72,7 @@ if ($normalizedExpectedSignerSha256.Length -ne 64) {
 }
 
 $outputDirectory = Join-Path $projectRoot 'builds\android'
-$defaultAabPath = Join-Path $outputDirectory 'bazals-pocket-garden-release.aab'
+$defaultAabPath = Join-Path $outputDirectory $(if ($adsConfiguration.Mode -eq 'test') { 'bazals-pocket-garden-internal-test.aab' } else { 'bazals-pocket-garden-release.aab' })
 $resolvedAabPath = [System.IO.Path]::GetFullPath($(if ([string]::IsNullOrWhiteSpace($AabPath)) { $defaultAabPath } else { $AabPath }))
 if (-not $resolvedAabPath.EndsWith('.aab', [System.StringComparison]::OrdinalIgnoreCase)) {
     throw 'Release output must use the .aab extension.'
@@ -83,8 +88,10 @@ if (-not (Test-Path -LiteralPath $resolvedAabDirectory)) {
 $timestamp = [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmssZ')
 $evidenceRoot = Join-Path $projectRoot ".godot\android-release-aab\$timestamp"
 [System.IO.Directory]::CreateDirectory($evidenceRoot) | Out-Null
+$adsConfiguration | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidenceRoot 'ads-configuration.json') -Encoding UTF8
 $logPath = Join-Path $evidenceRoot 'godot-export.log'
 $jarsignerLogPath = Join-Path $evidenceRoot 'jarsigner.txt'
+$payloadSignatureLogPath = Join-Path $evidenceRoot 'payload-signatures.txt'
 $signerFingerprintPath = Join-Path $evidenceRoot 'signer-certificate-sha256.txt'
 $reportPath = Join-Path $evidenceRoot 'report.md'
 $isolatedAppData = Join-Path $evidenceRoot 'appdata'
@@ -107,9 +114,16 @@ $godotArguments = @(
     '--log-file', $quotedLogArgument
 )
 
+Write-Output "ANDROID_RELEASE_ADS_MODE=$($adsConfiguration.Mode)"
 Write-Output 'ANDROID_RELEASE_AAB_EXPORT=STARTED'
 $previousAppData = $env:APPDATA
+$previousAdsMode = $env:BAZAL_RELEASE_ADS_MODE
+$previousAdsAppId = $env:BAZAL_ADMOB_APP_ID
+$previousAdsUnitId = $env:BAZAL_ADMOB_REWARDED_UNIT_ID
 try {
+    $env:BAZAL_RELEASE_ADS_MODE = $adsConfiguration.Mode
+    $env:BAZAL_ADMOB_APP_ID = $adsConfiguration.AppId
+    $env:BAZAL_ADMOB_REWARDED_UNIT_ID = $adsConfiguration.RewardedUnitId
     $env:APPDATA = $isolatedAppData
     $process = Start-Process `
         -FilePath $GodotPath `
@@ -123,6 +137,9 @@ try {
     }
 } finally {
     $env:APPDATA = $previousAppData
+    $env:BAZAL_RELEASE_ADS_MODE = $previousAdsMode
+    $env:BAZAL_ADMOB_APP_ID = $previousAdsAppId
+    $env:BAZAL_ADMOB_REWARDED_UNIT_ID = $previousAdsUnitId
 }
 $output = if (Test-Path -LiteralPath $logPath) { Get-Content -LiteralPath $logPath -Raw } else { '' }
 Write-Output $output
@@ -137,6 +154,12 @@ $jarsignerText = $jarsignerOutput -join "`n"
 if ($LASTEXITCODE -ne 0 -or $jarsignerText -notmatch '(?m)^jar verified\.\s*$') {
     throw 'AAB JAR signature verification failed.'
 }
+# jarsigner's ordinary exit code permits severe warnings such as unsigned
+# entries. Pin the actual signer of every fully read payload entry as well.
+Assert-AndroidAabSignatureContract -ArchivePath $resolvedAabPath `
+    -JavaPath (Join-Path $javaHome 'bin\java.exe') `
+    -VerifierSourcePath (Join-Path $projectRoot 'tools\java\VerifyAndroidBundle.java') `
+    -ExpectedSignerSha256 $normalizedExpectedSignerSha256 -LogPath $payloadSignatureLogPath
 Write-Output 'AAB_SIGNATURE_CHECK=PASSED'
 
 $certificateOutput = @(& $keytoolPath '-J-Duser.language=en' '-J-Duser.country=US' -printcert -jarfile $resolvedAabPath 2>&1)
@@ -186,6 +209,7 @@ if (-not ($aabEntries | Where-Object { $_ -match '^(?:base|assetPackInstallTime)
     throw 'AAB is missing the compiled main scene.'
 }
 Assert-AndroidQaDonorPayloadContract -Entries $aabEntries -Format AAB
+Assert-AndroidLicensePayloadContract -ArchivePath $resolvedAabPath -ProjectRoot $projectRoot -Format AAB
 Write-Output 'AAB_PAYLOAD_CHECK=PASSED'
 
 $apkAnalyzerRoot = Join-Path $androidSdkRoot 'cmdline-tools\latest'
@@ -199,7 +223,7 @@ $manifestText = (& $javaPath $apkAnalyzerSystemProperty -classpath $apkAnalyzerC
 if ($LASTEXITCODE -ne 0) {
     throw 'Could not inspect the merged AAB Android manifest.'
 }
-Assert-AndroidMergedManifestContract -ManifestText $manifestText -PresetContract $releasePreset
+Assert-AndroidMergedManifestContract -ManifestText $manifestText -PresetContract $releasePreset -AdsConfiguration $adsConfiguration
 Write-Output 'AAB_MANIFEST_CONTRACT=PASSED'
 $dexPackages = (& $javaPath $apkAnalyzerSystemProperty -classpath $apkAnalyzerClasspath com.android.tools.apk.analyzer.ApkAnalyzerCli dex packages $resolvedAabPath) -join "`n"
 if ($LASTEXITCODE -ne 0) {
@@ -233,6 +257,7 @@ $report = @(
     '',
     "- UTC run: $timestamp",
     '- Preset: Android Release AAB',
+    "- Ads mode: $($adsConfiguration.Mode); test mode is internal-only",
     "- Package: $($releasePreset.PackageName)",
     "- Version: $($releasePreset.VersionName) ($($releasePreset.VersionCode))",
     "- Target SDK: $($releasePreset.TargetSdk)",
@@ -242,6 +267,7 @@ $report = @(
     "- SHA-256: $($hash.Hash)",
     '- GODOT_RELEASE_AAB_EXPORT=PASSED',
     '- AAB_SIGNATURE_CHECK=PASSED',
+    '- AAB_SIGNED_PAYLOAD_CHECK=PASSED',
     '- AAB_SIGNER_IDENTITY_CHECK=PASSED',
     "- Signer certificate SHA-256: $actualSignerSha256",
     '- AAB_QA_DONOR_PAYLOAD_CHECK=PASSED',

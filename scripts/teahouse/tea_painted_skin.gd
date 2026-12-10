@@ -1,5 +1,6 @@
 extends RefCounted
-## Immutable painted art, assembled as live nine-patch panels and tokens.
+## Painted scene art with the game's shared sage controls and tokens.
+const SageSkin := preload("res://scripts/ui/sage_game_skin.gd")
 
 const Background := preload("res://assets/ui/teahouse/tea-environment-v5.png")
 const Sheet := preload("res://assets/ui/teahouse/tea-ui-v5.png")
@@ -56,25 +57,11 @@ class PaintedBox extends StyleBox:
 
 
 static func box(kind: String, padding := 6.0, tint := Color.WHITE, edge := Vector2(-1, -1)) -> StyleBox:
-	var result := PaintedBox.new()
-	result.texture = Sheet if kind == "wood" else Panels
-	result.region = REGIONS.wood if kind == "wood" else PANEL_REGIONS[kind]
-	result.tint = tint
-	if kind in ["wood", "serving"]:
-		result.source_edges = Vector2(82, 78)
-		result.edge = Vector2(16, 16)
-	else:
-		result.source_edges = Vector2(76, 76)
-		result.edge = Vector2(16, 16)
-		result.decorated = true
-	if edge.x >= 0 and edge.y >= 0:
-		result.edge = Vector2.ONE * minf(edge.x, edge.y) if kind in ["cream", "sage"] else edge
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]: result.set_content_margin(side, padding)
-	return result
+	return SageSkin.box(kind,padding,tint)
 
 
 static func draw_pebble(canvas: CanvasItem, rect: Rect2, tint := Color.WHITE) -> void:
-	canvas.draw_texture_rect_region(Sheet, rect, REGIONS.pebble, tint)
+	SageSkin.token(canvas,rect,false,false,tint)
 
 
 static func filtered_portrait(source: Texture2D) -> Texture2D:

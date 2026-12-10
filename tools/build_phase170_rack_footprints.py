@@ -15,7 +15,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "assets/ui/visual/phase170/rack"
 TEXTURE = DEST / "rack_ceramic_saucer_phase170_v1.png"
-MANIFEST = DEST / "phase170_saucer_manifest.json"
+MANIFEST = DEST / "phase170_saucer_manifest_v2.json"
 
 
 def sha(path: Path) -> str:
@@ -56,7 +56,7 @@ def measure(imported_measurements: dict | None = None) -> dict:
             "base_width": right - left,
             "source_sha256": sha(source),
         }
-    if len(plants) != 67:
+    if len(plants) != 73:
         raise ValueError("Review footprint coverage when the plant catalog changes")
     rgba = np.array(Image.open(TEXTURE).convert("RGBA"))
     if np.count_nonzero(rgba[:, :, 3] == 0) < rgba.shape[0] * rgba.shape[1] * 0.3:
@@ -98,7 +98,7 @@ def main() -> None:
         if MANIFEST.exists() and json.loads(MANIFEST.read_text(encoding="utf-8")) != result:
             raise ValueError("Refusing to overwrite different provenance; version the asset explicitly")
         MANIFEST.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("PHASE170_FOOTPRINTS=PASSED_67")
+    print("PHASE170_FOOTPRINTS=PASSED_73")
     print(json.dumps(result["saucer"]))
 
 

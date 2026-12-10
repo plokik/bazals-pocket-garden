@@ -171,7 +171,7 @@ func _button(caption: String, rect: Rect2, action: Callable) -> Button:
 		button.add_theme_stylebox_override(state, style)
 	var focus := StyleBoxFlat.new()
 	focus.bg_color = Color.TRANSPARENT
-	focus.border_color = GOLD
+	focus.border_color = Color("#789653")
 	focus.set_border_width_all(3)
 	focus.set_corner_radius_all(15)
 	button.add_theme_stylebox_override("focus", focus)
@@ -202,17 +202,19 @@ func _layout_touch_controls() -> void:
 		var authored: Rect2 = button.get_meta("authored_rect")
 		var dimensions := Vector2(maxf(authored.size.x, target), maxf(authored.size.y, target))
 		var rect := Rect2(authored.get_center() - dimensions * 0.5, dimensions)
+		# Keep translated toggles in separate columns at every supported zoom.
+		var toolbar_y := (46.0 if compact else 48.0) - target * 0.5
+		if button == close_button: rect = Rect2(24, toolbar_y, 156, target)
+		elif button == audio_button: rect = Rect2(190, toolbar_y, 100, target)
+		elif button == motion_button: rect = Rect2(300, toolbar_y, 108, target)
 		if compact:
-			if button == close_button: rect = Rect2(18, 8, 172, target)
-			elif button == audio_button: rect = Rect2(200, 8, 100, target)
-			elif button == motion_button: rect = Rect2(310, 8, 108, target)
-			elif button == hint_button or button == reset_button:
+			if button == hint_button or button == reset_button:
 				rect.position.y = 866
 			elif button == pour_button or button == next_button:
 				rect.position.y = 764
+		button.add_theme_font_size_override("font_size", maxi(int(button.get_meta("authored_font_size",12)), ceili(11.0 / zoom)))
 		button.position = rect.position
 		button.size = rect.size
-		button.add_theme_font_size_override("font_size", maxi(int(button.get_meta("authored_font_size",12)), ceili(11.0 / zoom)))
 	if is_instance_valid(branch_ambient):
 		branch_ambient.scale = Vector2.ONE * (0.86 if compact else 1.0)
 		branch_ambient.position = Vector2(71.5 if compact else 48,753)
@@ -832,11 +834,11 @@ func _panel(rect: Rect2, color: Color, border: Color, radius: int) -> void:
 
 func _text(caption: String, rect: Rect2, font_size: int, strong := false, color := INK, alignment := HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	var font: Font = Bold if strong else Body
-	if font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > rect.size.x:
-		draw_multiline_string(font, rect.position + Vector2(0, font.get_ascent(font_size)), caption, alignment, rect.size.x, font_size, 2, color)
+	if font.get_string_size(GameLocale.text(caption), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > rect.size.x:
+		draw_multiline_string(font, rect.position + Vector2(0, font.get_ascent(font_size)), GameLocale.text(caption), alignment, rect.size.x, font_size, 2, color)
 		return
 	var baseline := rect.position.y + (rect.size.y - font.get_height(font_size)) * 0.5 + font.get_ascent(font_size)
-	draw_string(font, Vector2(rect.position.x, baseline), caption, alignment, rect.size.x, font_size, color)
+	draw_string(font, Vector2(rect.position.x, baseline), GameLocale.text(caption), alignment, rect.size.x, font_size, color)
 
 
 func _herb_rect(kind: int, rect: Rect2) -> Dictionary:

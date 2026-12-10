@@ -45,7 +45,7 @@ func _fit_current_text() -> void:
 
 func _paint_width(label: Label, font_size: int) -> float:
 	var font := label.get_theme_font("font")
-	var text_width := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+	var text_width := font.get_string_size(GameLocale.text(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
 	var outline_width := label.get_theme_constant("outline_size") * 2
 	var shadow_width := absi(label.get_theme_constant("shadow_offset_x"))
 	return text_width + float(outline_width + shadow_width)

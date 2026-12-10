@@ -7,6 +7,7 @@ const ComicUITheme := preload("res://scripts/ui/comic_ui.gd")
 const PaintedModalShell := preload("res://scripts/ui/painted_modal_shell.gd")
 const FontSemiBold := preload("res://assets/fonts/Poppins-SemiBold.ttf")
 const FontExtraBold := preload("res://assets/fonts/Poppins-ExtraBold.ttf")
+const AboutLicensesView := preload("res://scripts/ui/about_licenses_view.gd")
 
 var root: Control
 var settings_music_button: Button
@@ -23,6 +24,8 @@ var _compact_column: VBoxContainer
 var _content_scroll: ScrollContainer
 var _compact_layout := false
 var _layout_queued := false
+var about_view: Control
+var _intro: Label
 
 
 func _init(
@@ -67,6 +70,7 @@ func _init(
 	column.add_child(banner)
 
 	var intro := Label.new()
+	_intro = intro
 	intro.text = "Nastav atmosféru zahrady, herní efekty a jemnou mobilní odezvu. Vše se ukládá automaticky."
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -74,6 +78,7 @@ func _init(
 	intro.add_theme_font_size_override("font_size", 13)
 	intro.add_theme_color_override("font_color", ComicUITheme.NAVY)
 	column.add_child(intro)
+	column.add_child(preload("res://scripts/localization/language_selector.gd").new())
 
 	settings_music_button = _settings_toggle_button("HUDBA", music_toggled)
 	settings_sfx_button = _settings_toggle_button("HERNÍ ZVUKY", sfx_toggled)
@@ -110,6 +115,15 @@ func _init(
 	backup_button.set_meta("touch_target_min_height", 60)
 	backup_button.set_meta("component", "phase47_local_backup_launcher_v1")
 	column.add_child(backup_button)
+	column.add_child(preload("res://scripts/ui/ad_privacy_options_view.gd").new())
+	var about_button: Button = action_button_factory.call("O HŘE A LICENCE", _open_about)
+	about_button.custom_minimum_size.y = 56
+	about_button.add_theme_font_override("font", FontExtraBold)
+	about_button.add_theme_font_size_override("font_size", 14)
+	ComicUITheme.apply_button(about_button, ComicUITheme.GREEN, ComicUITheme.CREAM, 14)
+	about_button.set_meta("component", "offline_licenses_launcher_v1")
+	about_button.set_meta("touch_target_min_height", 56)
+	column.add_child(about_button)
 
 	var close_button := Button.new()
 	close_button.text = "HOTOVO"
@@ -136,8 +150,34 @@ func _init(
 	_compact_column.add_child(_content_scroll)
 	root.resized.connect(_queue_compact_layout)
 	root.visibility_changed.connect(_queue_compact_layout)
+	root.visibility_changed.connect(func() -> void:
+		if not root.visible and is_instance_valid(about_view): _return_to_settings()
+	)
 	column.minimum_size_changed.connect(_queue_compact_layout)
 	_queue_compact_layout()
+
+
+func _open_about() -> void:
+	if not is_instance_valid(about_view):
+		about_view = AboutLicensesView.new()
+		root.add_child(about_view)
+		about_view.closed.connect(_return_to_settings)
+	_card.hide()
+	about_view.show()
+	about_view.show_home()
+
+
+func _return_to_settings() -> void:
+	if is_instance_valid(about_view): about_view.hide()
+	_card.show()
+	_queue_compact_layout()
+
+
+func handle_back() -> bool:
+	if is_instance_valid(about_view) and about_view.visible:
+		about_view.navigate_back()
+		return true
+	return false
 
 
 func _queue_compact_layout() -> void:
@@ -151,6 +191,16 @@ func _update_compact_layout() -> void:
 	_layout_queued = false
 	if not is_instance_valid(root) or not root.is_inside_tree() or root.size.y <= 0.0:
 		return
+	# Reserve the same paragraph space in both languages at the actual width.
+	# Switching CS/EN must not shift every control below the introduction.
+	if _intro.size.x > 0.0:
+		if GameLocale.translation == null: GameLocale.initialize()
+		var paragraph_height := 0.0
+		for caption in [_intro.text, GameLocale.translation.resolve(_intro.text)]:
+			var measured := FontSemiBold.get_multiline_string_size(caption, HORIZONTAL_ALIGNMENT_CENTER, _intro.size.x, 13)
+			var line_count := maxi(1, ceili(measured.y / FontSemiBold.get_height(13)))
+			paragraph_height = maxf(paragraph_height, measured.y + (line_count - 1) * _intro.get_theme_constant("line_spacing"))
+		_intro.custom_minimum_size.y = ceilf(paragraph_height)
 	var natural_height := _column.get_combined_minimum_size().y
 	if _compact_layout:
 		natural_height += 10.0 + _close_button.get_combined_minimum_size().y
